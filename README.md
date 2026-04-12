@@ -20,7 +20,7 @@
    ```bash
    git clone https://github.com/LYLEVEL/IQ-GAME.git
    ```
-2. 直接在浏览器打开 `12BALL.html` 即可开始游戏。
+2. 直接在浏览器打开 `index.html` 即可开始游戏。
 
 ## 🛠️ 技术栈
 
