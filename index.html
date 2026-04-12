@@ -380,24 +380,36 @@
         }
 
         /* 移动端适配 */
-        @media (max-width: 480px) {
-            body { padding: 10px; }
-            .header-container h1 { font-size: 22px; }
-            .subtitle { font-size: 13px; margin-bottom: 10px; }
-            .status { font-size: 16px; padding: 8px 15px; gap: 10px; }
+        @media (max-width: 600px) {
+            body { padding: 10px 5px; }
+            .header-container { margin-bottom: 10px; gap: 10px; }
+            .header-container h1 { font-size: 20px; }
+            .btn-restart { padding: 6px 10px; font-size: 13px; }
+            .subtitle { font-size: 13px; margin-bottom: 15px; padding: 0 10px; }
+            .status { font-size: 14px; padding: 8px 15px; gap: 15px; margin-bottom: 10px; }
             .scale-container {
-                transform: scale(0.85); /* 缩放天平 */
+                transform: scale(calc(100vw / 460)); 
                 transform-origin: top center;
-                height: 350px;
-                margin-bottom: 0px;
+                height: calc(400px * (100vw / 460));
+                margin-bottom: 5px;
                 width: 100%;
             }
-            .controls { gap: 8px; margin-bottom: 15px; }
-            button { padding: 8px 15px; font-size: 14px; border-radius: 15px; }
-            .pool { padding: 10px; gap: 8px; }
+            /* 控制按钮重排：称重键放大并占第一行，其他在第二行 */
+            .controls {
+                width: 95%;
+                max-width: 380px;
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+                margin-bottom: 15px;
+            }
+            .controls button { padding: 10px; font-size: 14px; margin: 0; }
+            .btn-weigh { grid-column: span 2; padding: 12px !important; font-size: 16px !important; border-radius: 20px;}
+            
+            .pool { width: 95%; padding: 15px; gap: 8px; min-height: 100px; border-radius: 15px; }
             .ball { width: 34px; height: 34px; font-size: 14px; }
-            .history-container { padding: 10px; }
-            .history-item { font-size: 13px; padding: 6px; }
+            .history-container { width: 95%; padding: 12px; border-radius: 15px; }
+            .history-item { font-size: 12px; padding: 8px; margin-bottom: 6px; }
         }
     </style>
 </head>
@@ -544,8 +556,14 @@
                 ball.className = 'ball';
                 ball.innerText = i;
                 ball.id = 'ball_' + i;
+                
+                // PC 端拖拽事件
                 ball.draggable = true;
                 ball.ondragstart = drag;
+                
+                // 移动端手势拖拽
+                ball.addEventListener('touchstart', onTouchStart, { passive: false });
+                
                 pool.appendChild(ball);
             }
 
@@ -617,6 +635,92 @@
                 resetScaleAnimation();
             }
         }
+
+        // ================= 移动端拖拽核心逻辑 =================
+        let touchDraggedBall = null;
+        let touchOffsetX = 0;
+        let touchOffsetY = 0;
+
+        function onTouchStart(e) {
+            if (isGameOver) return;
+            e.preventDefault(); // 阻止触发屏幕滚动
+            touchDraggedBall = e.target;
+
+            const touch = e.touches[0];
+            const rect = touchDraggedBall.getBoundingClientRect();
+            
+            // 复制一个替身用于视觉拖拽
+            const clone = touchDraggedBall.cloneNode(true);
+            clone.id = 'dragClone';
+            clone.style.position = 'fixed';
+            clone.style.left = rect.left + 'px';
+            clone.style.top = rect.top + 'px';
+            clone.style.width = rect.width + 'px';
+            clone.style.height = rect.height + 'px';
+            clone.style.margin = '0';
+            clone.style.zIndex = '9999';
+            clone.style.pointerEvents = 'none'; // 透传以便触发底下的容器高亮
+            clone.style.opacity = '0.9';
+            clone.style.transform = 'scale(1.1)';
+            document.body.appendChild(clone);
+
+            // 让原本小球变为半透明（仍留在原位）
+            touchDraggedBall.style.opacity = '0.1';
+
+            touchOffsetX = touch.clientX - rect.left;
+            touchOffsetY = touch.clientY - rect.top;
+
+            document.getElementById('weighResultText').style.opacity = '0';
+
+            document.addEventListener('touchmove', onTouchMove, { passive: false });
+            document.addEventListener('touchend', onTouchEnd, { once: true });
+        }
+
+        function onTouchMove(e) {
+            if (!touchDraggedBall) return;
+            e.preventDefault(); 
+
+            const touch = e.touches[0];
+            const clone = document.getElementById('dragClone');
+            if (clone) {
+                clone.style.left = (touch.clientX - touchOffsetX) + 'px';
+                clone.style.top = (touch.clientY - touchOffsetY) + 'px';
+            }
+
+            // 获取被遮蔽的底下元素
+            const target = document.elementFromPoint(touch.clientX, touch.clientY);
+            document.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
+            if (target) {
+                let dropZone = target.closest('.pan, .pool');
+                if (dropZone) dropZone.classList.add('drag-over');
+            }
+        }
+
+        function onTouchEnd(e) {
+            if (!touchDraggedBall) return;
+            
+            const clone = document.getElementById('dragClone');
+            if (clone) clone.remove();
+            
+            touchDraggedBall.style.opacity = '1';
+            
+            const touch = e.changedTouches[0];
+            const target = document.elementFromPoint(touch.clientX, touch.clientY);
+            document.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
+            
+            // 判断是否落在托盘或球池内
+            if (target) {
+                let dropZone = target.closest('.pan, .pool');
+                if (dropZone && dropZone !== touchDraggedBall.parentElement) {
+                    dropZone.appendChild(touchDraggedBall);
+                    resetScaleAnimation();
+                }
+            }
+            
+            touchDraggedBall = null;
+            document.removeEventListener('touchmove', onTouchMove);
+        }
+        // ================= END =================
 
         document.addEventListener('dragleave', (ev) => {
             if (ev.target.classList && (ev.target.classList.contains('pan') || ev.target.classList.contains('pool'))) {
