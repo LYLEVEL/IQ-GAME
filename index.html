@@ -1,109 +1,170 @@
 <!DOCTYPE html>
 <html class="light" lang="zh-CN">
+
 <head>
-    <meta charset="utf-8"/>
-    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport" />
     <title>12球疑云 - Balance Logic</title>
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        rel="stylesheet" />
     <script id="tailwind-config">
         tailwind.config = {
-          darkMode: "class",
-          theme: {
-            extend: {
-              "colors": {
-                      "surface-dim": "#d4dcd9", "secondary-dim": "#7c4524", "error-dim": "#67040d", "surface-container-low": "#f1f4f2", "tertiary-container": "#fbf3e4", "on-secondary": "#fff7f5", "error-container": "#fa746f", "on-tertiary-fixed-variant": "#6b665a", "inverse-on-surface": "#9b9d9c", "error": "#a83836", "primary-fixed": "#a1f4ca", "surface-tint": "#116c4c", "on-primary-fixed-variant": "#096948", "tertiary-dim": "#575348", "inverse-surface": "#0c0f0e", "surface-variant": "#dde4e1", "surface-container-lowest": "#ffffff", "surface": "#f8faf8", "on-surface-variant": "#59615f", "background": "#f8faf8", "on-error": "#fff7f6", "tertiary-fixed-dim": "#ece5d6", "secondary-fixed": "#ffdbca", "on-tertiary-container": "#605b50", "on-secondary-fixed": "#643213", "tertiary-fixed": "#fbf3e4", "on-secondary-fixed-variant": "#864d2c", "primary": "#116c4c", "surface-container-high": "#e4e9e7", "on-primary-fixed": "#004931", "secondary-container": "#ffdbca", "on-tertiary-fixed": "#4d493f", "surface-container": "#eaefec", "tertiary": "#635f53", "outline": "#757c7a", "surface-container-highest": "#dde4e1", "surface-bright": "#f8faf8", "on-tertiary": "#fff8ed", "secondary": "#8a502f", "primary-dim": "#005f41", "primary-fixed-dim": "#93e5bc", "on-error-container": "#6e0a12", "on-surface": "#2d3432", "on-background": "#2d3432", "outline-variant": "#acb3b1", "inverse-primary": "#a9fcd2", "on-primary-container": "#005e40", "primary-container": "#a1f4ca", "secondary-fixed-dim": "#ffc9ad", "on-secondary-container": "#7a4423", "on-primary": "#e6ffef"
-              },
-              "borderRadius": {
-                      "DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px"
-              },
-              "fontFamily": {
-                      "headline": ["Plus Jakarta Sans"], "body": ["Manrope"], "label": ["Manrope"]
-              }
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-dim": "#d4dcd9", "secondary-dim": "#7c4524", "error-dim": "#67040d", "surface-container-low": "#f1f4f2", "tertiary-container": "#fbf3e4", "on-secondary": "#fff7f5", "error-container": "#fa746f", "on-tertiary-fixed-variant": "#6b665a", "inverse-on-surface": "#9b9d9c", "error": "#a83836", "primary-fixed": "#a1f4ca", "surface-tint": "#116c4c", "on-primary-fixed-variant": "#096948", "tertiary-dim": "#575348", "inverse-surface": "#0c0f0e", "surface-variant": "#dde4e1", "surface-container-lowest": "#ffffff", "surface": "#f8faf8", "on-surface-variant": "#59615f", "background": "#f8faf8", "on-error": "#fff7f6", "tertiary-fixed-dim": "#ece5d6", "secondary-fixed": "#ffdbca", "on-tertiary-container": "#605b50", "on-secondary-fixed": "#643213", "tertiary-fixed": "#fbf3e4", "on-secondary-fixed-variant": "#864d2c", "primary": "#116c4c", "surface-container-high": "#e4e9e7", "on-primary-fixed": "#004931", "secondary-container": "#ffdbca", "on-tertiary-fixed": "#4d493f", "surface-container": "#eaefec", "tertiary": "#635f53", "outline": "#757c7a", "surface-container-highest": "#dde4e1", "surface-bright": "#f8faf8", "on-tertiary": "#fff8ed", "secondary": "#8a502f", "primary-dim": "#005f41", "primary-fixed-dim": "#93e5bc", "on-error-container": "#6e0a12", "on-surface": "#2d3432", "on-background": "#2d3432", "outline-variant": "#acb3b1", "inverse-primary": "#a9fcd2", "on-primary-container": "#005e40", "primary-container": "#a1f4ca", "secondary-fixed-dim": "#ffc9ad", "on-secondary-container": "#7a4423", "on-primary": "#e6ffef"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px"
+                    },
+                    "fontFamily": {
+                        "headline": ["Plus Jakarta Sans"], "body": ["Manrope"], "label": ["Manrope"]
+                    }
+                },
             },
-          },
         }
     </script>
     <style>
-        body { min-height: max(884px, 100dvh); overflow-x: hidden; user-select: none; }
-        .glass-effect { background: rgba(255, 255, 255, 0.6); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
-        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
-        .sphere-shadow { box-shadow: inset -4px -4px 8px rgba(0,0,0,0.1), inset 4px 4px 8px rgba(255,255,255,0.8); }
+        body {
+            min-height: max(884px, 100dvh);
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+
+        .sphere-shadow {
+            box-shadow: inset -4px -4px 8px rgba(0, 0, 0, 0.1), inset 4px 4px 8px rgba(255, 255, 255, 0.8);
+        }
+
         /* 避免浏览器默认触摸滑动，解决拖拽滚动冲突 */
-        .pan, .pool, .ball { touch-action: none; }
+        .pan,
+        .pool,
+        .ball {
+            touch-action: none;
+        }
+
         /* 天平托盘内球自动缩小的核心逻辑 */
-        .pan { align-content: flex-start; }
-        .pan .ball { width: 32px !important; height: 32px !important; font-size: 12px !important; margin: 1px !important; }
-        .pool .ball { width: 44px !important; height: 44px !important; font-size: 16px !important; }
-        
-        .scale-beam-wrapper { transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1); transform-origin: center center; }
-        .pan-container { transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1); }
-        .drag-over { border: 2px dashed #116c4c !important; }
-        .weigh-result { opacity: 0; transition: opacity 0.3s; }
-        
-        .modal { display: none; }
-        .modal.active { display: flex; }
+        .pan {
+            align-content: flex-start;
+        }
+
+        .pan .ball {
+            width: 32px !important;
+            height: 32px !important;
+            font-size: 12px !important;
+            margin: 1px !important;
+        }
+
+        .pool .ball {
+            width: 44px !important;
+            height: 44px !important;
+            font-size: 16px !important;
+        }
+
+        .scale-beam-wrapper {
+            transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-origin: center center;
+        }
+
+        .pan-container {
+            transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .drag-over {
+            border: 2px dashed #116c4c !important;
+        }
+
+        .weigh-result {
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .modal {
+            display: none;
+        }
+
+        .modal.active {
+            display: flex;
+        }
     </style>
 </head>
+
 <body class="bg-background font-body text-on-surface selection:bg-primary-container relative">
 
     <!-- Decorative Aesthetic Background Element -->
-    <div class="fixed top-[-10%] right-[-10%] w-[50%] h-[50%] bg-primary/5 rounded-full blur-[120px] pointer-events-none -z-10"></div>
-    <div class="fixed bottom-[-10%] left-[-10%] w-[50%] h-[50%] bg-secondary/5 rounded-full blur-[120px] pointer-events-none -z-10"></div>
+    <div
+        class="fixed top-[-10%] right-[-10%] w-[50%] h-[50%] bg-primary/5 rounded-full blur-[120px] pointer-events-none -z-10">
+    </div>
+    <div
+        class="fixed bottom-[-10%] left-[-10%] w-[50%] h-[50%] bg-secondary/5 rounded-full blur-[120px] pointer-events-none -z-10">
+    </div>
 
     <!-- 首页规则与开始游戏界面 -->
-    <div id="startScreen" class="absolute inset-0 z-[100] flex flex-col items-center justify-center bg-background px-6 backdrop-blur-md">
-        <div class="glass-effect p-8 rounded-[2rem] shadow-2xl shadow-primary/10 max-w-sm w-full border border-white flex flex-col items-center">
+    <div id="startScreen"
+        class="absolute inset-0 z-[100] flex flex-col items-center justify-center bg-background px-6 backdrop-blur-md">
+        <div
+            class="glass-effect p-8 rounded-[2rem] shadow-2xl shadow-primary/10 max-w-sm w-full border border-white flex flex-col items-center">
             <span class="material-symbols-outlined text-[64px] text-primary mb-4">balance</span>
             <h1 class="text-3xl font-bold font-headline text-emerald-900 mb-2">12球疑云</h1>
-            <h2 class="text-sm font-semibold text-secondary mb-6 tracking-widest uppercase">清北智商挑战</h2>
-            
-            <div class="bg-surface-container-lowest/80 p-5 rounded-2xl mb-8 flex flex-col gap-3 text-[15px] leading-relaxed text-on-surface-variant shadow-inner">
-                <p>🌍 <strong>规则说明：</strong></p>
-                <p>这里有12个外表一模一样的小球，但其中有 <strong>1个是次品</strong>，它的重量与其它11个标准球不同（可能偏重，也可能偏轻）。</p>
-                <p>⚖️ <strong>你的任务：</strong></p>
-                <p>你只有 <strong>3次</strong> 使用天平称重的机会。请在10分钟内，找出这个躲藏的次品球，并说出它是偏重还是偏轻！</p>
-            </div>
+            <h2 class="text-sm font-semibold text-secondary mb-6 tracking-widest uppercase">清北智商分界线，能做出来的都是学霸
 
-            <button onclick="startGame()" class="w-full py-4 rounded-full bg-gradient-to-br from-primary to-primary-dim text-on-primary font-bold shadow-lg shadow-primary/30 flex items-center justify-center gap-2 active:scale-[0.98] transition-transform text-lg">
-                <span class="material-symbols-outlined">play_arrow</span>
-                开启挑战
-            </button>
+                <div
+                    class="bg-surface-container-lowest/80 p-5 rounded-2xl mb-8 flex flex-col gap-3 text-[15px] leading-relaxed text-on-surface-variant shadow-inner">
+                    <p>🌍 <strong>规则说明：</strong></p>
+                    <p>这里有12个外表一模一样的小球，但其中有 <strong>1个是次品</strong>，它的重量与其它11个标准球不同（可能偏重，也可能偏轻）。</p>
+                    <p>⚖️ <strong>你的任务：</strong></p>
+                    <p>你只有 <strong>3次</strong> 使用天平称重的机会。请在10分钟内，找出这个躲藏的次品球，并说出它是偏重还是偏轻！</p>
+                </div>
+
+                <button onclick="startGame()"
+                    class="w-full py-4 rounded-full bg-gradient-to-br from-primary to-primary-dim text-on-primary font-bold shadow-lg shadow-primary/30 flex items-center justify-center gap-2 active:scale-[0.98] transition-transform text-lg">
+                    <span class="material-symbols-outlined">play_arrow</span>
+                    开启挑战
+                </button>
         </div>
     </div>
 
     <!-- 游戏主界面 (初始隐藏) -->
     <div id="gameUI" class="hidden">
-        <!-- TopAppBar -->
-        <header class="fixed top-0 w-full z-50 bg-emerald-50/60 dark:bg-slate-900/60 backdrop-blur-xl flex justify-between items-center px-6 h-16 w-full shadow-sm">
-            <div class="flex items-center gap-2">
-                <span class="material-symbols-outlined text-primary">balance</span>
-                <h1 class="text-xl font-bold tracking-tighter text-emerald-900 font-headline">12球疑云</h1>
-            </div>
-            <div class="flex items-center gap-4">
-                <button onclick="initGame()" class="flex items-center gap-1 text-sm font-semibold bg-surface-container px-3 py-1.5 rounded-full hover:bg-surface-dim transition-colors active:scale-95 text-on-surface-variant">
-                    <span class="material-symbols-outlined text-[16px]">restart_alt</span>
-                    重玩
-                </button>
-            </div>
-        </header>
+        <!-- Header Removed -->
 
-        <main class="pt-24 pb-48 px-4 max-w-md mx-auto min-h-screen flex flex-col gap-6">
-            
+        <main class="pt-8 pb-32 px-4 max-w-md mx-auto min-h-screen flex flex-col gap-6">
+
             <!-- Stats Section -->
             <section class="flex flex-col items-center gap-4">
-                <div class="glass-effect px-6 py-3 rounded-full flex items-center gap-6 shadow-sm ring-1 ring-white/50 border border-outline-variant/20">
-                    <div class="flex items-center gap-2">
-                        <span class="material-symbols-outlined text-primary scale-90" data-icon="refresh">refresh</span>
-                        <span class="text-sm font-semibold tracking-tight font-headline"><span id="attempts">3</span>/3 次 称重</span>
+                <div class="flex items-center gap-2">
+                    <div
+                        class="glass-effect px-5 py-2.5 rounded-full flex items-center gap-5 shadow-sm ring-1 ring-white/50 border border-outline-variant/20">
+                        <div class="flex items-center gap-2">
+                            <span class="material-symbols-outlined text-primary scale-90" data-icon="refresh">refresh</span>
+                            <span class="text-sm font-semibold tracking-tight font-headline"><span id="attempts">3</span>/3
+                                次 称重</span>
+                        </div>
+                        <div class="h-4 w-[1px] bg-outline-variant/30"></div>
+                        <div class="flex items-center gap-2">
+                            <span class="material-symbols-outlined text-secondary scale-90" data-icon="timer">timer</span>
+                            <span class="text-sm font-bold tracking-wider font-headline" id="timer">10:00</span>
+                        </div>
                     </div>
-                    <div class="h-4 w-[1px] bg-outline-variant/30"></div>
-                    <div class="flex items-center gap-2">
-                        <span class="material-symbols-outlined text-secondary scale-90" data-icon="timer">timer</span>
-                        <span class="text-sm font-bold tracking-wider font-headline" id="timer">10:00</span>
-                    </div>
+                    <button onclick="initGame()"
+                        class="flex items-center justify-center w-11 h-11 rounded-full bg-surface-container-highest shadow-sm hover:bg-surface-dim transition-colors active:scale-95 text-on-surface-variant border border-outline-variant/20">
+                        <span class="material-symbols-outlined text-[22px]">restart_alt</span>
+                    </button>
                 </div>
-                <div id="weighResultText" class="weigh-result absolute top-40 bg-surface-container-lowest/80 backdrop-blur-md px-6 py-2 rounded-full font-bold shadow-lg ring-1 ring-white/60 text-base z-10 transition-all">
+                <div id="weighResultText"
+                    class="weigh-result absolute top-40 bg-surface-container-lowest/80 backdrop-blur-md px-6 py-2 rounded-full font-bold shadow-lg ring-1 ring-white/60 text-base z-10 transition-all">
                     平 衡
                 </div>
             </section>
@@ -111,34 +172,47 @@
             <!-- Mechanical Balance Scale Visualization -->
             <section class="relative flex flex-col items-center py-4">
                 <div class="w-full h-48 relative flex items-center justify-center">
-                    
+
                     <!-- Scale Base -->
                     <div class="absolute bottom-0 w-32 h-4 bg-surface-dim rounded-full shadow-inner z-0"></div>
-                    <div class="absolute bottom-4 w-4 h-36 bg-gradient-to-t from-surface-dim to-surface-container rounded-t-full z-0"></div>
-                    
+                    <div
+                        class="absolute bottom-4 w-4 h-36 bg-gradient-to-t from-surface-dim to-surface-container rounded-t-full z-0">
+                    </div>
+
                     <!-- Scale Arm & Pans (Dynamic Wrapper) -->
-                    <div class="scale-beam-wrapper absolute top-12 w-[85%] h-2 bg-gradient-to-r from-surface-variant via-surface-dim to-surface-variant rounded-full flex justify-between items-start z-10" id="beam">
-                        
+                    <div class="scale-beam-wrapper absolute top-12 w-[85%] h-2 bg-gradient-to-r from-surface-variant via-surface-dim to-surface-variant rounded-full flex justify-between items-start z-10"
+                        id="beam">
+
                         <!-- Pivot connectors -->
-                        <div class="absolute -left-1 -top-1 w-4 h-4 bg-primary rounded-full shadow-sm ring-4 ring-background"></div>
-                        <div class="absolute -right-1 -top-1 w-4 h-4 bg-primary rounded-full shadow-sm ring-4 ring-background"></div>
-                        
+                        <div
+                            class="absolute -left-1 -top-1 w-4 h-4 bg-primary rounded-full shadow-sm ring-4 ring-background">
+                        </div>
+                        <div
+                            class="absolute -right-1 -top-1 w-4 h-4 bg-primary rounded-full shadow-sm ring-4 ring-background">
+                        </div>
+
                         <!-- Pan Containers -->
                         <div class="absolute w-full top-2 flex justify-between">
-                            
+
                             <!-- Left Pan Container -->
-                            <div class="flex flex-col items-center pan-container left -translate-x-14 translate-y-2 -mt-2" id="panLeftContainer">
+                            <div class="flex flex-col items-center pan-container left -translate-x-14 translate-y-2 -mt-2"
+                                id="panLeftContainer">
                                 <div class="w-[2px] h-14 bg-outline-variant/50"></div>
-                                <div class="pan w-[130px] min-h-[96px] rounded-[3rem] glass-effect ring-1 ring-white shadow-xl flex flex-wrap content-start justify-center p-3 gap-1 relative border-2 border-transparent" id="leftPan">
-                                    <span class="absolute top-[50%] left-[50%] -translate-x-[50%] -translate-y-[50%] text-outline-variant/30 text-[10px] font-bold uppercase tracking-widest pointer-events-none">左托盘</span>
+                                <div class="pan w-[130px] min-h-[96px] rounded-[3rem] glass-effect ring-1 ring-white shadow-xl flex flex-wrap content-start justify-center p-3 gap-1 relative border-2 border-transparent"
+                                    id="leftPan">
+                                    <span
+                                        class="absolute top-[50%] left-[50%] -translate-x-[50%] -translate-y-[50%] text-outline-variant/30 text-[10px] font-bold uppercase tracking-widest pointer-events-none">左托盘</span>
                                 </div>
                             </div>
 
                             <!-- Right Pan Container -->
-                            <div class="flex flex-col items-center pan-container right translate-x-14 translate-y-2 -mt-2" id="panRightContainer">
+                            <div class="flex flex-col items-center pan-container right translate-x-14 translate-y-2 -mt-2"
+                                id="panRightContainer">
                                 <div class="w-[2px] h-14 bg-outline-variant/50"></div>
-                                <div class="pan w-[130px] min-h-[96px] rounded-[3rem] glass-effect ring-1 ring-white shadow-xl flex flex-wrap content-start justify-center p-3 gap-1 relative border-2 border-transparent" id="rightPan">
-                                    <span class="absolute top-[50%] left-[50%] -translate-x-[50%] -translate-y-[50%] text-outline-variant/30 text-[10px] font-bold uppercase tracking-widest pointer-events-none">右托盘</span>
+                                <div class="pan w-[130px] min-h-[96px] rounded-[3rem] glass-effect ring-1 ring-white shadow-xl flex flex-wrap content-start justify-center p-3 gap-1 relative border-2 border-transparent"
+                                    id="rightPan">
+                                    <span
+                                        class="absolute top-[50%] left-[50%] -translate-x-[50%] -translate-y-[50%] text-outline-variant/30 text-[10px] font-bold uppercase tracking-widest pointer-events-none">右托盘</span>
                                 </div>
                             </div>
 
@@ -149,8 +223,10 @@
 
             <!-- Ball Tray Container -->
             <section class="bg-surface-container rounded-[2rem] p-5 shadow-inner ring-1 ring-black/5 mt-4">
-                <h2 class="text-[11px] font-bold tracking-[0.1em] text-on-surface-variant mb-4 text-center">👇 待选球区 (长按拖拽至天平) 👇</h2>
-                <div class="pool grid grid-cols-4 gap-y-4 gap-x-2 place-items-center min-h-[140px] border-2 border-transparent rounded-xl" id="ballPool">
+                <h2 class="text-[11px] font-bold tracking-[0.1em] text-on-surface-variant mb-4 text-center">👇 待选球区
+                    (长按拖拽至天平) 👇</h2>
+                <div class="pool grid grid-cols-4 gap-y-4 gap-x-2 place-items-center min-h-[50px] border-2 border-transparent rounded-xl transition-all duration-300"
+                    id="ballPool">
                     <!-- Balls generated by JS -->
                 </div>
             </section>
@@ -158,7 +234,8 @@
             <!-- Minimal History Log -->
             <section class="bg-surface-container-lowest/50 rounded-2xl p-4 shadow-sm text-center">
                 <div class="text-[11px] font-bold text-on-surface-variant mb-2">📝 称重记录本</div>
-                <div id="historyLog" class="max-h-24 overflow-y-auto space-y-1 text-sm text-surface-dim font-medium flex flex-col items-center">
+                <div id="historyLog"
+                    class="max-h-24 overflow-y-auto space-y-1 text-sm text-surface-dim font-medium flex flex-col items-center">
                     <span class="text-outline-variant">暂无记录。</span>
                 </div>
             </section>
@@ -166,45 +243,49 @@
         </main>
 
         <!-- Floating Action Area -->
-        <div class="fixed bottom-0 left-0 w-full px-5 py-5 pb-8 bg-gradient-to-t from-background via-background/90 to-transparent z-40 flex flex-col gap-3">
-            <button id="btnWeigh" onclick="weigh()" class="w-full py-4 rounded-full bg-gradient-to-br from-primary to-primary-dim text-on-primary font-bold shadow-lg shadow-primary/30 flex items-center justify-center gap-2 active:scale-[0.98] transition-transform text-lg tracking-wide">
-                <span class="material-symbols-outlined" data-icon="balance">balance</span>
+        <div
+            class="fixed bottom-0 left-0 w-full px-5 py-4 pb-6 bg-gradient-to-t from-background via-background/90 to-transparent z-40 flex gap-3">
+            <button id="btnWeigh" onclick="weigh()"
+                class="flex-1 py-3.5 rounded-full bg-gradient-to-br from-primary to-primary-dim text-on-primary font-bold shadow-lg shadow-primary/30 flex items-center justify-center gap-2 active:scale-[0.98] transition-transform text-base tracking-wide">
+                <span class="material-symbols-outlined scale-90" data-icon="balance">balance</span>
                 开始称重
             </button>
-            <div class="flex gap-3">
-                <button id="btnReset" onclick="resetScaleBalls()" class="flex-1 py-3 rounded-full bg-surface-container-highest text-on-surface-variant font-bold text-sm tracking-widest active:scale-[0.98] transition-all hover:bg-surface-container-low border border-outline-variant/20 shadow-sm">
-                    清空托盘
-                </button>
-                <button id="btnSubmit" onclick="openGuessModal()" class="flex-1 py-3 rounded-full bg-secondary-container text-on-secondary-container font-bold text-sm tracking-widest active:scale-[0.98] transition-all hover:bg-[#ffc9ad] shadow-sm">
-                    提交答案
-                </button>
-            </div>
+            <button id="btnSubmit" onclick="openGuessModal()"
+                class="flex-1 py-3.5 rounded-full bg-secondary-container text-on-secondary-container font-bold text-base tracking-widest active:scale-[0.98] transition-all hover:bg-[#ffc9ad] shadow-sm flex items-center justify-center">
+                提交答案
+            </button>
         </div>
 
         <!-- Fullscreen Guessing Modal -->
-        <div class="modal fixed inset-0 z-50 bg-inverse-surface/40 backdrop-blur-sm flex-col items-center justify-center px-6" id="guessModal">
-            <div class="bg-surface-container-lowest w-full max-w-sm rounded-[2rem] p-8 shadow-2xl shadow-black/20 flex flex-col gap-6 transform transition-all items-center">
+        <div class="modal fixed inset-0 z-50 bg-inverse-surface/40 backdrop-blur-sm flex-col items-center justify-center px-6"
+            id="guessModal">
+            <div
+                class="bg-surface-container-lowest w-full max-w-sm rounded-[2rem] p-8 shadow-2xl shadow-black/20 flex flex-col gap-6 transform transition-all items-center">
                 <div class="w-12 h-1 bg-surface-dim rounded-full mb-2"></div>
                 <h2 class="text-2xl font-headline font-bold text-on-surface text-center">揭晓真相！</h2>
-                
+
                 <div class="w-full flex flex-col gap-2">
                     <label class="text-xs font-bold text-outline tracking-wider">哪个是次品球？</label>
-                    <select id="guessBall" class="w-full bg-surface-container border-none rounded-xl py-3 px-4 font-bold text-on-surface focus:ring-2 focus:ring-primary shadow-inner">
+                    <select id="guessBall"
+                        class="w-full bg-surface-container border-none rounded-xl py-3 px-4 font-bold text-on-surface focus:ring-2 focus:ring-primary shadow-inner">
                         <!-- JS Options -->
                     </select>
                 </div>
-                
+
                 <div class="w-full flex flex-col gap-2">
                     <label class="text-xs font-bold text-outline tracking-wider">它是偏重还是偏轻？</label>
-                    <select id="guessWeight" class="w-full bg-surface-container border-none rounded-xl py-3 px-4 font-bold text-on-surface focus:ring-2 focus:ring-primary shadow-inner">
+                    <select id="guessWeight"
+                        class="w-full bg-surface-container border-none rounded-xl py-3 px-4 font-bold text-on-surface focus:ring-2 focus:ring-primary shadow-inner">
                         <option value="heavy">偏重 (Heavier)</option>
                         <option value="light">偏轻 (Lighter)</option>
                     </select>
                 </div>
 
                 <div class="flex w-full gap-3 mt-4">
-                    <button onclick="closeGuessModal()" class="flex-1 py-3 rounded-full bg-surface-container-highest text-on-surface-variant font-bold">取消</button>
-                    <button onclick="checkWin()" class="flex-1 py-3 rounded-full bg-primary-container text-on-primary-container font-bold">确认</button>
+                    <button onclick="closeGuessModal()"
+                        class="flex-1 py-3 rounded-full bg-surface-container-highest text-on-surface-variant font-bold">取消</button>
+                    <button onclick="checkWin()"
+                        class="flex-1 py-3 rounded-full bg-primary-container text-on-primary-container font-bold">确认</button>
                 </div>
             </div>
         </div>
@@ -224,7 +305,7 @@
         function startGame() {
             document.getElementById('startScreen').classList.add('hidden');
             document.getElementById('gameUI').classList.remove('hidden');
-            if(!gameStarted) {
+            if (!gameStarted) {
                 initGame();
                 gameStarted = true;
             }
@@ -234,14 +315,14 @@
             attemptsLeft = 3;
             isGameOver = false;
             document.getElementById('attempts').innerText = attemptsLeft;
-            
+
             // UI Resets
             document.getElementById('weighResultText').style.opacity = '0';
             document.getElementById('historyLog').innerHTML = '<span class="text-outline-variant">暂无记录。</span>';
-            
+
             const btnWeigh = document.getElementById('btnWeigh');
             btnWeigh.disabled = false;
-            btnWeigh.className = "w-full py-4 rounded-full bg-gradient-to-br from-primary to-primary-dim text-on-primary font-bold shadow-lg shadow-primary/30 flex items-center justify-center gap-2 active:scale-[0.98] transition-transform text-lg tracking-wide";
+            btnWeigh.className = "flex-1 py-3.5 rounded-full bg-gradient-to-br from-primary to-primary-dim text-on-primary font-bold shadow-lg shadow-primary/30 flex items-center justify-center gap-2 active:scale-[0.98] transition-transform text-base tracking-wide";
 
             // Random Logic
             defectiveBallNum = Math.floor(Math.random() * 12) + 1;
@@ -263,14 +344,14 @@
             for (let i = 1; i <= 12; i++) {
                 const ball = document.createElement('div');
                 ball.className = 'ball rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-bold font-headline sphere-shadow cursor-pointer active:scale-95 transition-all z-20';
-                
+
                 // Allow desktop drag as fallback
                 ball.draggable = true;
                 ball.ondragstart = drag;
 
                 ball.innerText = i;
                 ball.id = 'ball_' + i;
-                
+
                 ball.addEventListener('touchstart', onTouchStart, { passive: false });
                 pool.appendChild(ball);
             }
@@ -314,7 +395,7 @@
         function allowDrop(ev) {
             ev.preventDefault();
             let dropZone = ev.currentTarget;
-            if(dropZone && !dropZone.classList.contains('drag-over')){
+            if (dropZone && !dropZone.classList.contains('drag-over')) {
                 dropZone.classList.add('drag-over');
             }
         }
@@ -371,10 +452,10 @@
             if (isGameOver) return;
             e.preventDefault();
             touchDraggedBall = e.target;
-            
+
             const touch = e.touches[0];
             const rect = touchDraggedBall.getBoundingClientRect();
-            
+
             const clone = touchDraggedBall.cloneNode(true);
             clone.id = 'dragClone';
             clone.style.position = 'fixed';
@@ -402,7 +483,7 @@
 
         function onTouchMove(e) {
             if (!touchDraggedBall) return;
-            e.preventDefault(); 
+            e.preventDefault();
             const touch = e.touches[0];
             const clone = document.getElementById('dragClone');
             if (clone) {
@@ -420,16 +501,16 @@
 
         function onTouchEnd(e) {
             if (!touchDraggedBall) return;
-            
+
             const clone = document.getElementById('dragClone');
             if (clone) clone.remove();
-            
+
             touchDraggedBall.style.opacity = '1';
-            
+
             const touch = e.changedTouches[0];
             const target = document.elementFromPoint(touch.clientX, touch.clientY);
             document.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
-            
+
             if (target) {
                 let dropZone = target.closest('.pan, .pool');
                 if (dropZone && dropZone !== touchDraggedBall.parentElement) {
@@ -437,7 +518,7 @@
                     resetScaleAnimation();
                 }
             }
-            
+
             touchDraggedBall = null;
             document.removeEventListener('touchmove', onTouchMove);
         }
@@ -538,13 +619,13 @@
             if (attemptsLeft === 0) {
                 const btnWeigh = document.getElementById('btnWeigh');
                 btnWeigh.disabled = true;
-                btnWeigh.className = "w-full py-4 rounded-full bg-surface-dim text-outline font-bold shadow-none flex items-center justify-center gap-2";
+                btnWeigh.className = "flex-1 py-3.5 rounded-full bg-surface-dim text-outline font-bold shadow-none flex items-center justify-center gap-2 text-base";
             }
         }
 
         function addHistoryRecord(attempt, leftStr, symbol, rightStr) {
             const logContainer = document.getElementById('historyLog');
-            if (attempt === 1) logContainer.innerHTML = ''; 
+            if (attempt === 1) logContainer.innerHTML = '';
             const div = document.createElement('div');
             div.className = "w-full bg-background rounded-lg py-1.5 px-3 text-[#116c4c] font-bold shadow-inner tracking-wider";
             div.innerText = `第${attempt}次: ${leftStr} ${symbol} ${rightStr}`;
@@ -572,11 +653,11 @@
             closeGuessModal();
 
             if (guessedBall === defectiveBallNum && guessedWeight === actualWeightStr) {
-                alert(`✨ 恭喜你答对了！\n次品就是 ${defectiveBallNum}号球，且它偏${isHeavy?'重':'轻'}！`);
+                alert(`✨ 恭喜你答对了！\n次品就是 ${defectiveBallNum}号球，且它偏${isHeavy ? '重' : '轻'}！`);
             } else {
-                alert(`❌ 挑战失败...\n正确答案是：${defectiveBallNum}号球（偏${isHeavy?'重':'轻'}）。\n再接再厉吧！`);
+                alert(`❌ 挑战失败...\n正确答案是：${defectiveBallNum}号球（偏${isHeavy ? '重' : '轻'}）。\n再接再厉吧！`);
             }
-            
+
             isGameOver = true;
             document.querySelectorAll('.ball').forEach(b => {
                 b.style.pointerEvents = 'none';
@@ -588,4 +669,5 @@
         }
     </script>
 </body>
+
 </html>
