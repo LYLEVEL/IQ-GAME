@@ -1,510 +1,187 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
-
+<html class="light" lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>12球疑云 - 清北智商挑战</title>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+    <title>Balance Logic - 12球疑云</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "surface-dim": "#d4dcd9", "secondary-dim": "#7c4524", "error-dim": "#67040d", "surface-container-low": "#f1f4f2", "tertiary-container": "#fbf3e4", "on-secondary": "#fff7f5", "error-container": "#fa746f", "on-tertiary-fixed-variant": "#6b665a", "inverse-on-surface": "#9b9d9c", "error": "#a83836", "primary-fixed": "#a1f4ca", "surface-tint": "#116c4c", "on-primary-fixed-variant": "#096948", "tertiary-dim": "#575348", "inverse-surface": "#0c0f0e", "surface-variant": "#dde4e1", "surface-container-lowest": "#ffffff", "surface": "#f8faf8", "on-surface-variant": "#59615f", "background": "#f8faf8", "on-error": "#fff7f6", "tertiary-fixed-dim": "#ece5d6", "secondary-fixed": "#ffdbca", "on-tertiary-container": "#605b50", "on-secondary-fixed": "#643213", "tertiary-fixed": "#fbf3e4", "on-secondary-fixed-variant": "#864d2c", "primary": "#116c4c", "surface-container-high": "#e4e9e7", "on-primary-fixed": "#004931", "secondary-container": "#ffdbca", "on-tertiary-fixed": "#4d493f", "surface-container": "#eaefec", "tertiary": "#635f53", "outline": "#757c7a", "surface-container-highest": "#dde4e1", "surface-bright": "#f8faf8", "on-tertiary": "#fff8ed", "secondary": "#8a502f", "primary-dim": "#005f41", "primary-fixed-dim": "#93e5bc", "on-error-container": "#6e0a12", "on-surface": "#2d3432", "on-background": "#2d3432", "outline-variant": "#acb3b1", "inverse-primary": "#a9fcd2", "on-primary-container": "#005e40", "primary-container": "#a1f4ca", "secondary-fixed-dim": "#ffc9ad", "on-secondary-container": "#7a4423", "on-primary": "#e6ffef"
+              },
+              "borderRadius": {
+                      "DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px"
+              },
+              "fontFamily": {
+                      "headline": ["Plus Jakarta Sans"], "body": ["Manrope"], "label": ["Manrope"]
+              }
+            },
+          },
+        }
+    </script>
     <style>
-        :root {
-            --bg-color: #FDFBF7;
-            --text-color: #7D7463;
-            --primary-btn: #A3C9A8;
-            --primary-btn-hover: #8BB590;
-            --danger-btn: #FFB5A7;
-            --info-btn: #A2D2FF;
-            --ball-color: #FDE8CD;
-            --ball-shadow: #E8D3B8;
-            --scale-wood: #D4A373;
-            --pan-color: #FAEDCD;
-        }
-
-        body {
-            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
-            background-color: var(--bg-color);
-            color: var(--text-color);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            margin: 0;
-            padding: 20px;
-            user-select: none;
-        }
-
-        /* 标题与控制区 */
-        .header-container {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            margin-bottom: 5px;
-        }
-
-        h1 {
-            font-size: 26px;
-            margin: 0;
-            color: #8E8175;
-        }
-
-        .btn-restart {
-            background-color: #E2E2E2;
-            color: #7D7463;
-            padding: 6px 12px;
-            font-size: 14px;
-            border-radius: 15px;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-            border: none;
-            cursor: pointer;
-        }
-
-        .btn-restart:hover {
-            background-color: #D1D1D1;
-        }
-
-        p.subtitle {
-            font-size: 15px;
-            margin-top: 10px;
-            margin-bottom: 20px;
-            color: #A9A096;
-            text-align: center;
-            line-height: 1.5;
-        }
-
-        .highlight-text {
-            color: #E07A5F;
-            font-weight: bold;
-        }
-
-        .status {
-            font-size: 18px;
-            font-weight: bold;
-            margin-bottom: 10px;
-            background: #fff;
-            padding: 10px 20px;
-            border-radius: 20px;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
-            display: flex;
-            gap: 20px;
-        }
-
-        .highlight {
-            color: #E07A5F;
-            font-size: 22px;
-        }
-
-        .timer-warning {
-            color: #D62828 !important;
-        }
-
-        .icon {
-            width: 1.2em;
-            height: 1.2em;
-            fill: none;
-            stroke: currentColor;
-            stroke-width: 2.2;
-            stroke-linecap: round;
-            stroke-linejoin: round;
-            vertical-align: -0.2em;
-            display: inline-block;
-        }
-
-        .header-container .icon {
-            width: 1.5em;
-            height: 1.5em;
-        }
-
-        .scale-container {
-            position: relative;
-            width: 440px;
-            height: 400px;
-            margin-bottom: 15px;
-            display: flex;
-            justify-content: center;
-            align-items: flex-end;
-        }
-
-        /* 顶部文字提示 */
-        .weigh-result {
-            position: absolute;
-            top: 10px;
-            left: 50%;
-            transform: translateX(-50%);
-            font-size: 22px;
-            font-weight: bold;
-            padding: 5px 20px;
-            border-radius: 12px;
-            background: rgba(255, 255, 255, 0.9);
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
-            opacity: 0;
-            transition: opacity 0.3s;
-            z-index: 10;
-        }
-
-        .scale-base {
-            width: 90px;
-            height: 300px;
-            background-color: var(--scale-wood);
-            border-radius: 45px 45px 15px 15px;
-            position: absolute;
-            bottom: 0;
-            box-shadow: inset -5px -5px 10px rgba(0, 0, 0, 0.05);
-            z-index: 2;
-        }
-
-        .scale-beam-wrapper {
-            position: absolute;
-            top: 100px;
-            width: 340px;
-            height: 20px;
-            z-index: 1;
-            transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
-        .scale-beam {
-            width: 100%;
-            height: 14px;
-            background-color: var(--scale-wood);
-            border-radius: 10px;
-            position: absolute;
-            top: 3px;
-        }
-
-        .pan-container {
-            position: absolute;
-            top: 10px;
-            width: 140px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
-        .pan-container.left {
-            left: -70px;
-        }
-
-        .pan-container.right {
-            right: -70px;
-        }
-
-        .pan-ropes {
-            width: 100px;
-            height: 80px;
-            border-left: 2px solid #ccc;
-            border-right: 2px solid #ccc;
-            border-bottom: 2px solid transparent;
-            border-radius: 50% 50% 0 0;
-            margin-bottom: -10px;
-        }
-
-        /* 托盘自适应向下扩展 */
-        .pan {
-            width: 140px;
-            min-height: 80px;
-            height: auto;
-            background-color: var(--pan-color);
-            border-radius: 25px;
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            align-content: flex-start;
-            padding: 15px 10px;
-            box-sizing: border-box;
-            gap: 8px;
-            border: 2px dashed transparent;
-            transition: border 0.3s, background-color 0.3s;
-        }
-
-        .pan.drag-over {
-            border-color: var(--primary-btn);
-            background-color: #F1F6E9;
-        }
-
-        /* 球和球池 */
-        .pool {
-            width: 90%;
-            max-width: 500px;
-            min-height: 120px;
-            height: auto;
-            background-color: #FFF;
-            border-radius: 20px;
-            padding: 20px;
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            align-content: flex-start;
-            gap: 12px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
-            margin-bottom: 20px;
-            border: 2px dashed transparent;
-            box-sizing: border-box;
-        }
-
-        .pool.drag-over {
-            border-color: var(--primary-btn);
-        }
-
-        .ball {
-            width: 38px;
-            height: 38px;
-            background-color: var(--ball-color);
-            border-radius: 50%;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-weight: bold;
-            font-size: 16px;
-            color: #8E8175;
-            cursor: grab;
-            box-shadow: inset -3px -3px 6px var(--ball-shadow), 2px 2px 5px rgba(0, 0, 0, 0.1);
-            transition: transform 0.1s, background-color 0.3s;
-        }
-
-        .ball:active {
-            cursor: grabbing;
-            transform: scale(0.95);
-        }
-
-        /* 操作按钮 */
-        .controls {
-            display: flex;
-            gap: 15px;
-            margin-bottom: 20px;
-        }
-
-        button {
-            border: none;
-            padding: 10px 20px;
-            border-radius: 20px;
-            font-size: 16px;
-            font-weight: bold;
-            color: white;
-            cursor: pointer;
-            transition: transform 0.2s, background-color 0.2s;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-        }
-
-        button:active {
-            transform: scale(0.95);
-        }
-
-        button:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-            background-color: #E2E2E2 !important;
-            color: #7D7463 !important;
-        }
-
-        .btn-weigh {
-            background-color: var(--primary-btn);
-        }
-
-        .btn-weigh:hover {
-            background-color: var(--primary-btn-hover);
-        }
-
-        .btn-reset-pan {
-            background-color: #E2E2E2;
-            color: #7D7463;
-        }
-
-        .btn-reset-pan:hover {
-            background-color: #D1D1D1;
-        }
-
-        .btn-guess {
-            background-color: var(--danger-btn);
-        }
-
-        /* 快照记录区 */
-        .history-container {
-            width: 90%;
-            max-width: 500px;
-            background: #FFF;
-            border-radius: 15px;
-            padding: 15px;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
-            box-sizing: border-box;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        .history-title {
-            font-weight: bold;
-            color: #8E8175;
-            margin-bottom: 5px;
-            text-align: center;
-            border-bottom: 1px dashed #E2E2E2;
-            padding-bottom: 10px;
-        }
-
-        .history-item {
-            background-color: #FDFBF7;
-            padding: 10px;
-            border-radius: 10px;
-            font-size: 15px;
-            text-align: center;
-            letter-spacing: 1px;
-            color: #555;
-        }
-
-        /* 模态框 */
-        .modal {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(253, 251, 247, 0.9);
-            justify-content: center;
-            align-items: center;
-            z-index: 10;
-        }
-
-        .modal-content {
-            background: white;
-            padding: 30px;
-            border-radius: 20px;
-            text-align: center;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-        }
-
-        .modal select {
-            padding: 8px;
-            font-size: 16px;
-            border-radius: 10px;
-            border: 1px solid #ccc;
-            margin: 10px;
-        }
-
-        /* 移动端适配 */
-        @media (max-width: 600px) {
-            body { padding: 10px 5px; }
-            .header-container { margin-bottom: 10px; gap: 10px; }
-            .header-container h1 { font-size: 20px; }
-            .btn-restart { padding: 6px 10px; font-size: 13px; }
-            .subtitle { font-size: 13px; margin-bottom: 15px; padding: 0 10px; }
-            .status { font-size: 14px; padding: 8px 15px; gap: 15px; margin-bottom: 10px; }
-            .scale-container {
-                transform: scale(calc(100vw / 460)); 
-                transform-origin: top center;
-                height: calc(400px * (100vw / 460));
-                margin-bottom: 5px;
-                width: 100%;
-            }
-            /* 控制按钮重排：称重键放大并占第一行，其他在第二行 */
-            .controls {
-                width: 95%;
-                max-width: 380px;
-                display: grid;
-                grid-template-columns: 1fr 1fr;
-                gap: 10px;
-                margin-bottom: 15px;
-            }
-            .controls button { padding: 10px; font-size: 14px; margin: 0; }
-            .btn-weigh { grid-column: span 2; padding: 12px !important; font-size: 16px !important; border-radius: 20px;}
-            
-            .pool { width: 95%; padding: 15px; gap: 8px; min-height: 100px; border-radius: 15px; }
-            .ball { width: 34px; height: 34px; font-size: 14px; }
-            .history-container { width: 95%; padding: 12px; border-radius: 15px; }
-            .history-item { font-size: 12px; padding: 8px; margin-bottom: 6px; }
-        }
+        body { min-height: max(884px, 100dvh); overflow-x: hidden; user-select: none; }
+        .glass-effect { background: rgba(255, 255, 255, 0.6); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        .sphere-shadow { box-shadow: inset -4px -4px 8px rgba(0,0,0,0.1), inset 4px 4px 8px rgba(255,255,255,0.8); }
+        /* 避免浏览器默认触摸滑动，解决拖拽滚动冲突 */
+        .pan, .pool, .ball { touch-action: none; }
+        .scale-beam-wrapper { transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1); transform-origin: center center; }
+        .pan-container { transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1); }
+        .drag-over { border: 2px dashed #116c4c !important; }
+        .weigh-result { opacity: 0; transition: opacity 0.3s; }
+        
+        .modal { display: none; }
+        .modal.active { display: flex; }
     </style>
 </head>
+<body class="bg-background font-body text-on-surface selection:bg-primary-container relative">
 
-<body>
+    <!-- Decorative Aesthetic Background Element -->
+    <div class="fixed top-[-10%] right-[-10%] w-[50%] h-[50%] bg-primary/5 rounded-full blur-[120px] pointer-events-none -z-10"></div>
+    <div class="fixed bottom-[-10%] left-[-10%] w-[50%] h-[50%] bg-secondary/5 rounded-full blur-[120px] pointer-events-none -z-10"></div>
 
-    <div class="header-container">
-        <h1><svg class="icon" viewBox="0 0 24 24" style="stroke-width: 1.8;">
-                <path d="M16 16c3 0 5-2 5-2s-2-2-5-2V5" />
-                <path d="M8 16c-3 0-5-2-5-2s2-2 5-2V5" />
-                <path d="M12 3v18" />
-                <path d="M3 21h18" />
-            </svg> 12球疑云</h1>
-        <button class="btn-restart" onclick="initGame()">
-            <svg class="icon" viewBox="0 0 24 24">
-                <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
-                <path d="M21 3v5h-5" />
-                <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
-                <path d="M3 21v-5h5" />
-            </svg> 重新开始
-        </button>
-    </div>
+    <!-- TopAppBar -->
+    <header class="fixed top-0 w-full z-50 bg-emerald-50/60 dark:bg-slate-900/60 backdrop-blur-xl flex justify-between items-center px-6 h-16 w-full shadow-sm">
+        <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-primary">balance</span>
+            <h1 class="text-xl font-bold tracking-tighter text-emerald-900 font-headline">Balance Logic</h1>
+        </div>
+        <div class="flex items-center gap-4">
+            <button onclick="initGame()" class="flex items-center gap-1 text-sm font-semibold bg-surface-container px-3 py-1.5 rounded-full hover:bg-surface-dim transition-colors active:scale-95 text-on-surface-variant">
+                <span class="material-symbols-outlined text-[16px]">restart_alt</span>
+                Replay
+            </button>
+        </div>
+    </header>
 
-    <p class="subtitle">
-        拖拽小球到天平上。其中有1个重量异常，你有 3 次机会找出它！<br>
-        <span class="highlight-text">🔥 传说中的清北智商分界线，10分钟内做出来的都是学霸！</span>
-    </p>
-
-    <div class="status">
-        <div>次数：<span class="highlight" id="attempts">3</span>/3</div>
-        <div>倒计时：<span class="highlight" id="timer">10:00</span></div>
-    </div>
-
-    <div class="scale-container">
-        <div id="weighResultText" class="weigh-result">平衡</div>
-
-        <div class="scale-base"></div>
-        <div class="scale-beam-wrapper" id="beam">
-            <div class="scale-beam"></div>
-            <div class="pan-container left" id="panLeftContainer">
-                <div class="pan-ropes"></div>
-                <div class="pan" id="leftPan" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
+    <main class="pt-24 pb-48 px-4 max-w-md mx-auto min-h-screen flex flex-col gap-6">
+        
+        <!-- Stats Section -->
+        <section class="flex flex-col items-center gap-4">
+            <div class="glass-effect px-6 py-3 rounded-full flex items-center gap-6 shadow-sm ring-1 ring-white/50 border border-outline-variant/20">
+                <div class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-primary scale-90" data-icon="refresh">refresh</span>
+                    <span class="text-sm font-semibold tracking-tight font-headline"><span id="attempts">3</span>/3 Attempts</span>
+                </div>
+                <div class="h-4 w-[1px] bg-outline-variant/30"></div>
+                <div class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-secondary scale-90" data-icon="timer">timer</span>
+                    <span class="text-sm font-bold tracking-wider font-headline" id="timer">10:00</span>
+                </div>
             </div>
-            <div class="pan-container right" id="panRightContainer">
-                <div class="pan-ropes"></div>
-                <div class="pan" id="rightPan" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
+            <div id="weighResultText" class="weigh-result absolute top-40 bg-surface-container-lowest/80 backdrop-blur-md px-6 py-2 rounded-full font-bold shadow-lg ring-1 ring-white/60 text-lg z-10 transition-all">
+                平 衡
+            </div>
+        </section>
+
+        <!-- Mechanical Balance Scale Visualization -->
+        <section class="relative flex flex-col items-center py-4">
+            <div class="w-full h-48 relative flex items-center justify-center">
+                
+                <!-- Scale Base -->
+                <div class="absolute bottom-0 w-32 h-4 bg-surface-dim rounded-full shadow-inner z-0"></div>
+                <div class="absolute bottom-4 w-4 h-36 bg-gradient-to-t from-surface-dim to-surface-container rounded-t-full z-0"></div>
+                
+                <!-- Scale Arm & Pans (Dynamic Wrapper) -->
+                <div class="scale-beam-wrapper absolute top-12 w-[85%] h-2 bg-gradient-to-r from-surface-variant via-surface-dim to-surface-variant rounded-full flex justify-between items-start z-10" id="beam">
+                    
+                    <!-- Pivot connectors -->
+                    <div class="absolute -left-1 -top-1 w-4 h-4 bg-primary rounded-full shadow-sm ring-4 ring-background"></div>
+                    <div class="absolute -right-1 -top-1 w-4 h-4 bg-primary rounded-full shadow-sm ring-4 ring-background"></div>
+                    
+                    <!-- Pan Containers -->
+                    <div class="absolute w-full top-2 flex justify-between">
+                        
+                        <!-- Left Pan Container -->
+                        <div class="flex flex-col items-center pan-container left -translate-x-12 translate-y-2 -mt-2" id="panLeftContainer">
+                            <div class="w-[2px] h-14 bg-outline-variant/50"></div>
+                            <div class="pan w-32 min-h-[96px] rounded-[3rem] glass-effect ring-1 ring-white shadow-xl flex flex-wrap content-start justify-center p-4 gap-2 relative border-2 border-transparent" id="leftPan">
+                                <span class="absolute top-[50%] left-[50%] -translate-x-[50%] -translate-y-[50%] text-outline-variant/30 text-[10px] font-bold uppercase tracking-widest pointer-events-none">Left Pan</span>
+                            </div>
+                        </div>
+
+                        <!-- Right Pan Container -->
+                        <div class="flex flex-col items-center pan-container right translate-x-12 translate-y-2 -mt-2" id="panRightContainer">
+                            <div class="w-[2px] h-14 bg-outline-variant/50"></div>
+                            <div class="pan w-32 min-h-[96px] rounded-[3rem] glass-effect ring-1 ring-white shadow-xl flex flex-wrap content-start justify-center p-4 gap-2 relative border-2 border-transparent" id="rightPan">
+                                <span class="absolute top-[50%] left-[50%] -translate-x-[50%] -translate-y-[50%] text-outline-variant/30 text-[10px] font-bold uppercase tracking-widest pointer-events-none">Right Pan</span>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Ball Tray Container -->
+        <section class="bg-surface-container rounded-[2rem] p-6 shadow-inner ring-1 ring-black/5 mt-4">
+            <h2 class="text-[10px] font-bold uppercase tracking-[0.2em] text-on-surface-variant mb-4 text-center">Available Elements</h2>
+            <div class="pool grid grid-cols-4 gap-y-4 gap-x-2 place-items-center min-h-[140px] border-2 border-transparent rounded-xl" id="ballPool">
+                <!-- Balls generated by JS -->
+            </div>
+        </section>
+
+        <!-- Minimal History Log -->
+        <section class="bg-surface-container-lowest/50 rounded-2xl p-4 shadow-sm text-center">
+            <div class="text-xs font-bold text-on-surface-variant mb-2">HISTORY LOG</div>
+            <div id="historyLog" class="max-h-24 overflow-y-auto space-y-1 text-sm text-surface-dim font-medium flex flex-col items-center">
+                <span class="text-outline-variant">No records yet.</span>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Floating Action Area -->
+    <div class="fixed bottom-0 left-0 w-full px-6 py-6 pb-8 bg-gradient-to-t from-background via-background/90 to-transparent z-40 flex flex-col gap-3">
+        <button id="btnWeigh" onclick="weigh()" class="w-full py-4 rounded-full bg-gradient-to-br from-primary to-primary-dim text-on-primary font-bold shadow-lg shadow-primary/30 flex items-center justify-center gap-2 active:scale-[0.98] transition-transform">
+            <span class="material-symbols-outlined" data-icon="balance">balance</span>
+            WEIGH NOW
+        </button>
+        <div class="flex gap-3">
+            <button id="btnReset" onclick="resetScaleBalls()" class="flex-1 py-3 rounded-full bg-surface-container-highest text-on-surface-variant font-bold text-sm tracking-wide active:scale-[0.98] transition-all hover:bg-surface-container-low border border-outline-variant/20 shadow-sm">
+                RESET PANS
+            </button>
+            <button id="btnSubmit" onclick="openGuessModal()" class="flex-1 py-3 rounded-full bg-secondary-container text-on-secondary-container font-bold text-sm tracking-wide active:scale-[0.98] transition-all hover:bg-[#ffc9ad] shadow-sm">
+                SUBMIT GUESS
+            </button>
+        </div>
+    </div>
+
+    <!-- Fullscreen Guessing Modal -->
+    <div class="modal fixed inset-0 z-50 bg-inverse-surface/40 backdrop-blur-sm flex-col items-center justify-center px-6" id="guessModal">
+        <div class="bg-surface-container-lowest w-full max-w-sm rounded-[2rem] p-8 shadow-2xl shadow-black/20 flex flex-col gap-6 transform transition-all items-center">
+            <div class="w-12 h-1 bg-surface-dim rounded-full mb-2"></div>
+            <h2 class="text-2xl font-headline font-bold text-on-surface text-center">Reveal the Truth</h2>
+            
+            <div class="w-full flex flex-col gap-2">
+                <label class="text-xs font-bold text-outline uppercase tracking-wider">Which ball is defective?</label>
+                <select id="guessBall" class="w-full bg-surface-container border-none rounded-xl py-3 px-4 font-bold text-on-surface focus:ring-2 focus:ring-primary shadow-inner">
+                    <!-- JS Options -->
+                </select>
+            </div>
+            
+            <div class="w-full flex flex-col gap-2">
+                <label class="text-xs font-bold text-outline uppercase tracking-wider">Is it Heavier or Lighter?</label>
+                <select id="guessWeight" class="w-full bg-surface-container border-none rounded-xl py-3 px-4 font-bold text-on-surface focus:ring-2 focus:ring-primary shadow-inner">
+                    <option value="heavy">Heavier (偏重)</option>
+                    <option value="light">Lighter (偏轻)</option>
+                </select>
+            </div>
+
+            <div class="flex w-full gap-3 mt-4">
+                <button onclick="closeGuessModal()" class="flex-1 py-3 rounded-full bg-surface-container-highest text-on-surface-variant font-bold">Cancel</button>
+                <button onclick="checkWin()" class="flex-1 py-3 rounded-full bg-primary-container text-on-primary-container font-bold">Confirm</button>
             </div>
         </div>
     </div>
 
-    <div class="controls" id="gameControls">
-        <button class="btn-reset-pan" onclick="resetScaleBalls()">清空天平</button>
-        <button class="btn-weigh" onclick="weigh()">
-            <svg class="icon" viewBox="0 0 24 24" style="stroke-width: 1.8;">
-                <path d="M16 16c3 0 5-2 5-2s-2-2-5-2V5" />
-                <path d="M8 16c-3 0-5-2-5-2s2-2 5-2V5" />
-                <path d="M12 3v18" />
-                <path d="M3 21h18" />
-            </svg> 称重
-        </button>
-        <button class="btn-guess" onclick="openGuessModal()">
-            <svg class="icon" viewBox="0 0 24 24">
-                <circle cx="12" cy="12" r="10" />
-                <circle cx="12" cy="12" r="6" />
-                <circle cx="12" cy="12" r="2" />
-            </svg> 提交答案
-        </button>
-    </div>
-
-    <div class="pool" id="ballPool" ondrop="drop(event)" ondragover="allowDrop(event)">
-    </div>
-
-    <div class="history-container">
-        <div class="history-title">📝 称重记录本</div>
-        <div id="historyLog">
-            <div style="text-align:center; color:#ccc; font-size: 12px; margin-top: 10px;">暂无记录</div>
-        </div>
-    </div>
-
-    <div class="modal" id="guessModal">
-        <div class="modal-content">
-            <h2>揭晓答案吧！</h2>
-            <p>你认为哪个是次品球？</p>
-            <select id="guessBall"></select>
-            <p>它是偏重还是偏轻？</p>
-            <select id="guessWeight">
-                <option value="heavy">偏重 (Heavier)</option>
-                <option value="light">偏轻 (Lighter)</option>
-            </select>
-            <br><br>
-            <button class="btn-guess" onclick="checkWin()">提交结果</button>
-            <button class="btn-reset-pan" onclick="closeGuessModal()">取消</button>
-        </div>
-    </div>
-
+    <!-- Core Game Logic -->
     <script>
         let attemptsLeft = 3;
         let defectiveBallNum = 0;
@@ -514,30 +191,20 @@
         let timeLeft = 600;
         let timerInterval = null;
 
-        // 修改 initGame，在重新开始时清理动态按钮和禁用状态
         function initGame() {
             attemptsLeft = 3;
             isGameOver = false;
             document.getElementById('attempts').innerText = attemptsLeft;
-
-            // 清理状态
+            
+            // UI Resets
             document.getElementById('weighResultText').style.opacity = '0';
-            document.getElementById('historyLog').innerHTML = '<div style="text-align:center; color:#ccc; font-size: 12px; margin-top: 10px;">暂无记录</div>';
+            document.getElementById('historyLog').innerHTML = '<span class="text-outline-variant">No records yet.</span>';
+            
+            const btnWeigh = document.getElementById('btnWeigh');
+            btnWeigh.disabled = false;
+            btnWeigh.className = "w-full py-4 rounded-full bg-gradient-to-br from-primary to-primary-dim text-on-primary font-bold shadow-lg shadow-primary/30 flex items-center justify-center gap-2 active:scale-[0.98] transition-transform";
 
-            // 恢复控制台按钮
-            const gameControls = document.getElementById('gameControls');
-            const restartBtn = gameControls.querySelector('button.btn-weigh[onclick="initGame()"]');
-            if (restartBtn) {
-                restartBtn.remove();
-            }
-            const panResetBtn = gameControls.querySelector('button.btn-reset-pan');
-            const weighBtn = gameControls.querySelector('button.btn-weigh');
-            const guessBtn = gameControls.querySelector('button.btn-guess');
-            if (panResetBtn) panResetBtn.disabled = false;
-            if (weighBtn) weighBtn.disabled = false;
-            if (guessBtn) guessBtn.disabled = false;
-
-            // 随机生成次品
+            // Random Logic
             defectiveBallNum = Math.floor(Math.random() * 12) + 1;
             isHeavy = Math.random() > 0.5;
 
@@ -545,33 +212,34 @@
             const leftPan = document.getElementById('leftPan');
             const rightPan = document.getElementById('rightPan');
 
+            const leftSpan = '<span class="absolute top-[50%] left-[50%] -translate-x-[50%] -translate-y-[50%] text-outline-variant/30 text-[10px] font-bold uppercase tracking-widest pointer-events-none">Left Pan</span>';
+            const rightSpan = '<span class="absolute top-[50%] left-[50%] -translate-x-[50%] -translate-y-[50%] text-outline-variant/30 text-[10px] font-bold uppercase tracking-widest pointer-events-none">Right Pan</span>';
+
             pool.innerHTML = '';
-            leftPan.innerHTML = '';
-            rightPan.innerHTML = '';
+            leftPan.innerHTML = leftSpan;
+            rightPan.innerHTML = rightSpan;
             resetScaleAnimation();
 
-            // 生成12个球
+            // Generate 12 balls
             for (let i = 1; i <= 12; i++) {
                 const ball = document.createElement('div');
-                ball.className = 'ball';
+                ball.className = 'ball w-12 h-12 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-bold font-headline sphere-shadow cursor-pointer active:scale-95 transition-all z-20 md:w-14 md:h-14 lg:w-16 lg:h-16';
+                
+                // Allow desktop drag as fallback
+                ball.draggable = true;
+                ball.ondragstart = drag;
+
                 ball.innerText = i;
                 ball.id = 'ball_' + i;
                 
-                // PC 端拖拽事件
-                ball.draggable = true;
-                ball.ondragstart = drag;
-                
-                // 移动端手势拖拽
                 ball.addEventListener('touchstart', onTouchStart, { passive: false });
-                
                 pool.appendChild(ball);
             }
 
-            // 初始化下拉框
             const guessBallSelect = document.getElementById('guessBall');
             guessBallSelect.innerHTML = '';
             for (let i = 1; i <= 12; i++) {
-                guessBallSelect.innerHTML += `<option value="${i}">${i}号球</option>`;
+                guessBallSelect.innerHTML += `<option value="${i}">Ball ${i}</option>`;
             }
 
             clearInterval(timerInterval);
@@ -587,7 +255,7 @@
 
             if (timeLeft <= 0) {
                 clearInterval(timerInterval);
-                alert("⏰ 10分钟时间到！挑战结束，强制提交答案！");
+                alert("⏰ Time is up! Forcing submission!");
                 openGuessModal();
             }
         }
@@ -597,14 +265,19 @@
             const minutes = Math.floor(timeLeft / 60);
             const seconds = timeLeft % 60;
             timerEl.innerText = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
-
-            if (timeLeft <= 60) timerEl.classList.add('timer-warning');
-            else timerEl.classList.remove('timer-warning');
+            if (timeLeft <= 60) timerEl.classList.add('text-error');
+            else timerEl.classList.remove('text-error');
         }
 
+        /* ------------------------------------------------------------------------
+                                PC HTML Drag & Drop Logic (Fallback)
+           ------------------------------------------------------------------------ */
         function allowDrop(ev) {
             ev.preventDefault();
-            ev.currentTarget.classList.add('drag-over');
+            let dropZone = ev.currentTarget;
+            if(dropZone && !dropZone.classList.contains('drag-over')){
+                dropZone.classList.add('drag-over');
+            }
         }
 
         function drag(ev) {
@@ -613,7 +286,6 @@
                 return;
             }
             ev.dataTransfer.setData("text", ev.target.id);
-            // 拖拽时隐藏上次的提示文本
             document.getElementById('weighResultText').style.opacity = '0';
         }
 
@@ -624,32 +296,46 @@
 
             const data = ev.dataTransfer.getData("text");
             const ball = document.getElementById(data);
+            if (!ball) return;
 
             let target = ev.target;
             while (target && !target.classList.contains('pool') && !target.classList.contains('pan')) {
                 target = target.parentElement;
             }
 
-            if (target) {
+            if (target && target !== ball.parentElement) {
                 target.appendChild(ball);
                 resetScaleAnimation();
             }
         }
 
-        // ================= 移动端拖拽核心逻辑 =================
+        document.getElementById('leftPan').addEventListener('drop', drop);
+        document.getElementById('leftPan').addEventListener('dragover', allowDrop);
+        document.getElementById('leftPan').addEventListener('dragleave', (e) => e.target.classList.remove('drag-over'));
+
+        document.getElementById('rightPan').addEventListener('drop', drop);
+        document.getElementById('rightPan').addEventListener('dragover', allowDrop);
+        document.getElementById('rightPan').addEventListener('dragleave', (e) => e.target.classList.remove('drag-over'));
+
+        document.getElementById('ballPool').addEventListener('drop', drop);
+        document.getElementById('ballPool').addEventListener('dragover', allowDrop);
+        document.getElementById('ballPool').addEventListener('dragleave', (e) => e.target.classList.remove('drag-over'));
+
+        /* ------------------------------------------------------------------------
+                                Touch Drag & Drop Logic 
+           ------------------------------------------------------------------------ */
         let touchDraggedBall = null;
         let touchOffsetX = 0;
         let touchOffsetY = 0;
 
         function onTouchStart(e) {
             if (isGameOver) return;
-            e.preventDefault(); // 阻止触发屏幕滚动
+            e.preventDefault();
             touchDraggedBall = e.target;
-
+            
             const touch = e.touches[0];
             const rect = touchDraggedBall.getBoundingClientRect();
             
-            // 复制一个替身用于视觉拖拽
             const clone = touchDraggedBall.cloneNode(true);
             clone.id = 'dragClone';
             clone.style.position = 'fixed';
@@ -659,12 +345,11 @@
             clone.style.height = rect.height + 'px';
             clone.style.margin = '0';
             clone.style.zIndex = '9999';
-            clone.style.pointerEvents = 'none'; // 透传以便触发底下的容器高亮
+            clone.style.pointerEvents = 'none';
             clone.style.opacity = '0.9';
-            clone.style.transform = 'scale(1.1)';
+            clone.style.transform = 'scale(1.2)';
             document.body.appendChild(clone);
 
-            // 让原本小球变为半透明（仍留在原位）
             touchDraggedBall.style.opacity = '0.1';
 
             touchOffsetX = touch.clientX - rect.left;
@@ -679,7 +364,6 @@
         function onTouchMove(e) {
             if (!touchDraggedBall) return;
             e.preventDefault(); 
-
             const touch = e.touches[0];
             const clone = document.getElementById('dragClone');
             if (clone) {
@@ -687,7 +371,6 @@
                 clone.style.top = (touch.clientY - touchOffsetY) + 'px';
             }
 
-            // 获取被遮蔽的底下元素
             const target = document.elementFromPoint(touch.clientX, touch.clientY);
             document.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
             if (target) {
@@ -708,7 +391,6 @@
             const target = document.elementFromPoint(touch.clientX, touch.clientY);
             document.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
             
-            // 判断是否落在托盘或球池内
             if (target) {
                 let dropZone = target.closest('.pan, .pool');
                 if (dropZone && dropZone !== touchDraggedBall.parentElement) {
@@ -720,28 +402,46 @@
             touchDraggedBall = null;
             document.removeEventListener('touchmove', onTouchMove);
         }
-        // ================= END =================
 
-        document.addEventListener('dragleave', (ev) => {
-            if (ev.target.classList && (ev.target.classList.contains('pan') || ev.target.classList.contains('pool'))) {
-                ev.target.classList.remove('drag-over');
-            }
-        });
+        /* ------------------------------------------------------------------------
+                                Game Core Mechanics
+           ------------------------------------------------------------------------ */
+        function resetScaleBalls() {
+            if (isGameOver) return;
+            const pool = document.getElementById('ballPool');
+            const leftPan = Array.from(document.getElementById('leftPan').children).filter(el => el.classList.contains('ball'));
+            const rightPan = Array.from(document.getElementById('rightPan').children).filter(el => el.classList.contains('ball'));
+
+            leftPan.forEach(ball => pool.appendChild(ball));
+            rightPan.forEach(ball => pool.appendChild(ball));
+
+            resetScaleAnimation();
+            document.getElementById('weighResultText').style.opacity = '0';
+        }
+
+        function resetScaleAnimation() {
+            const beam = document.getElementById('beam');
+            const panLeft = document.getElementById('panLeftContainer');
+            const panRight = document.getElementById('panRightContainer');
+            beam.style.transform = `rotate(0deg)`;
+            panLeft.style.transform = `rotate(0deg) translateY(0px)`;
+            panRight.style.transform = `rotate(0deg) translateY(0px)`;
+        }
 
         function weigh() {
             if (isGameOver) return;
-            if (attemptsLeft <= 0) return alert("称重次数已用完！请直接点击“提交答案”作答。");
+            if (attemptsLeft <= 0) return alert("No attempts left! Submit your guess.");
 
-            const leftBalls = Array.from(document.getElementById('leftPan').children);
-            const rightBalls = Array.from(document.getElementById('rightPan').children);
+            const leftBalls = Array.from(document.getElementById('leftPan').children).filter(el => el.classList.contains('ball'));
+            const rightBalls = Array.from(document.getElementById('rightPan').children).filter(el => el.classList.contains('ball'));
 
             if (leftBalls.length === 0 && rightBalls.length === 0) {
-                return alert("天平上空空如也哦~");
+                return alert("Pans are empty!");
             }
 
-            const getNums = (balls) => balls.map(b => b.innerText).sort((a, b) => a - b).join(', ');
-            const leftStr = leftBalls.length ? `[${getNums(leftBalls)}]` : '[空]';
-            const rightStr = rightBalls.length ? `[${getNums(rightBalls)}]` : '[空]';
+            const getNums = (balls) => balls.map(b => b.innerText).sort((a, b) => a - b).join(',');
+            const leftStr = leftBalls.length ? `[${getNums(leftBalls)}]` : '[0]';
+            const rightStr = rightBalls.length ? `[${getNums(rightBalls)}]` : '[0]';
 
             attemptsLeft--;
             document.getElementById('attempts').innerText = attemptsLeft;
@@ -755,7 +455,6 @@
                 let num = parseInt(ball.innerText);
                 leftWeight += (num === defectiveBallNum) ? badWeight : standardWeight;
             });
-
             rightBalls.forEach(ball => {
                 let num = parseInt(ball.innerText);
                 rightWeight += (num === defectiveBallNum) ? badWeight : standardWeight;
@@ -776,18 +475,18 @@
 
             if (visualLeftW > visualRightW) {
                 angle = -12;
-                resultSymbol = '重于 (>)';
-                resultText.innerText = '左 边 重';
-                resultText.style.color = '#D62828';
+                resultSymbol = '>';
+                resultText.innerText = 'LEFT DOWN';
+                resultText.className = 'weigh-result absolute top-40 px-6 py-2 rounded-full font-bold shadow-lg ring-1 text-lg z-10 transition-all bg-error-container text-on-error-container';
             } else if (visualRightW > visualLeftW) {
                 angle = 12;
-                resultSymbol = '轻于 (<)';
-                resultText.innerText = '左 边 轻';
-                resultText.style.color = '#0077B6';
+                resultSymbol = '<';
+                resultText.innerText = 'RIGHT DOWN';
+                resultText.className = 'weigh-result absolute top-40 px-6 py-2 rounded-full font-bold shadow-lg ring-1 text-lg z-10 transition-all bg-secondary-container text-on-secondary-container';
             } else {
-                resultSymbol = '等于 (=)';
-                resultText.innerText = '天 平 平 衡';
-                resultText.style.color = '#2A9D8F';
+                resultSymbol = '=';
+                resultText.innerText = 'BALANCED';
+                resultText.className = 'weigh-result absolute top-40 px-6 py-2 rounded-full font-bold shadow-lg ring-1 text-lg z-10 transition-all bg-surface-container-highest text-on-surface';
             }
 
             resultText.style.opacity = '1';
@@ -798,106 +497,60 @@
             addHistoryRecord(3 - attemptsLeft, leftStr, resultSymbol, rightStr);
 
             if (attemptsLeft === 0) {
-                setTimeout(() => {
-                    alert("3次称重机会用完啦！快告诉我你的推理结果吧！");
-                    openGuessModal();
-                }, 1000);
+                const btnWeigh = document.getElementById('btnWeigh');
+                btnWeigh.disabled = true;
+                btnWeigh.className = "w-full py-4 rounded-full bg-surface-dim text-outline font-bold shadow-none flex items-center justify-center gap-2";
             }
         }
 
-        function addHistoryRecord(round, leftStr, symbol, rightStr) {
+        function addHistoryRecord(attempt, leftStr, symbol, rightStr) {
             const logContainer = document.getElementById('historyLog');
-            if (round === 1) logContainer.innerHTML = '';
-
-            const item = document.createElement('div');
-            item.className = 'history-item';
-
-            let colorSymbol = symbol;
-            if (symbol.includes('>')) colorSymbol = `<span style="color:#D62828; font-weight:bold;">${symbol}</span>`;
-            if (symbol.includes('<')) colorSymbol = `<span style="color:#0077B6; font-weight:bold;">${symbol}</span>`;
-            if (symbol.includes('=')) colorSymbol = `<span style="color:#2A9D8F; font-weight:bold;">${symbol}</span>`;
-
-            item.innerHTML = `<strong>第 ${round} 次：</strong> ${leftStr} ${colorSymbol} ${rightStr}`;
-            logContainer.appendChild(item);
+            if (attempt === 1) logContainer.innerHTML = ''; 
+            const div = document.createElement('div');
+            div.className = "w-full bg-background rounded-lg py-1 px-3 text-[#116c4c] font-bold shadow-inner";
+            div.innerText = `#${attempt} : ${leftStr} ${symbol} ${rightStr}`;
+            logContainer.appendChild(div);
         }
 
-        function resetScaleBalls() {
-            if (isGameOver) return;
-            const pool = document.getElementById('ballPool');
-            const pans = document.querySelectorAll('.pan .ball');
-            pans.forEach(ball => pool.appendChild(ball));
-            resetScaleAnimation();
-            document.getElementById('weighResultText').style.opacity = '0';
-        }
-
-        function resetScaleAnimation() {
-            const beam = document.getElementById('beam');
-            const panLeft = document.getElementById('panLeftContainer');
-            const panRight = document.getElementById('panRightContainer');
-            beam.style.transform = `rotate(0deg)`;
-            panLeft.style.transform = `rotate(0deg) translateY(0)`;
-            panRight.style.transform = `rotate(0deg) translateY(0)`;
-        }
-
+        /* ------------------------------------------------------------------------
+                                Modals & Wins
+           ------------------------------------------------------------------------ */
         function openGuessModal() {
-            if (isGameOver) return;
-            document.getElementById('guessModal').style.display = 'flex';
+            document.getElementById('guessModal').classList.add('active');
         }
 
         function closeGuessModal() {
-            if (timeLeft <= 0) return alert("时间已到，必须提交答案！");
-            document.getElementById('guessModal').style.display = 'none';
+            document.getElementById('guessModal').classList.remove('active');
         }
 
-        // 修改 checkWin，移除验牌逻辑，动态添加重新开始按钮，禁用其他按钮
         function checkWin() {
-            const guessBallNum = parseInt(document.getElementById('guessBall').value);
-            const guessWeightStr = document.getElementById('guessWeight').value;
-            const guessIsHeavy = (guessWeightStr === 'heavy');
+            if (isGameOver) return;
+            const guessedBall = parseInt(document.getElementById('guessBall').value);
+            const guessedWeight = document.getElementById('guessWeight').value;
+            const actualWeightStr = isHeavy ? 'heavy' : 'light';
 
-            closeGuessModal();
             clearInterval(timerInterval);
-            isGameOver = true;
+            closeGuessModal();
 
-            const timeUsed = 600 - timeLeft;
-            const minutesUsed = Math.floor(timeUsed / 60);
-            const secondsUsed = timeUsed % 60;
-            const timeStr = `${minutesUsed}分${secondsUsed}秒`;
-
-            let message = '';
-            if (guessBallNum === defectiveBallNum && guessIsHeavy === isHeavy) {
-                message = `🎉 恭喜学霸通关！\n\n次品确实是 ${defectiveBallNum} 号，且偏${isHeavy ? '重' : '轻'}！\n你用了 ${timeStr}，共称重 ${3 - attemptsLeft} 次。`;
+            if (guessedBall === defectiveBallNum && guessedWeight === actualWeightStr) {
+                alert(`✨ 恭喜你答对了！\n次品就是 ${defectiveBallNum}号球，且它偏${isHeavy?'重':'轻'}！`);
             } else {
-                message = `💔 遗憾猜错...\n\n正确的次品是 ${defectiveBallNum} 号，它偏${isHeavy ? '重' : '轻'}。\n别灰心，再来一局！`;
+                alert(`❌ 挑战失败...\n正确答案是：${defectiveBallNum}号球（偏${isHeavy?'重':'轻'}）。\n再接再厉吧！`);
             }
-
-            // 修改提示文本，移除“点击下方我要验牌”
-            alert(message);
-
-            // 在原控制台旁边添加重新开始按钮，禁用其他按钮
-            const gameControls = document.getElementById('gameControls');
-
-            // 禁用动作按钮
-            const panResetBtn = gameControls.querySelector('button.btn-reset-pan');
-            const weighBtn = gameControls.querySelector('button.btn-weigh');
-            const guessBtn = gameControls.querySelector('button.btn-guess');
-
-            if (panResetBtn) panResetBtn.disabled = true;
-            if (weighBtn) weighBtn.disabled = true;
-            if (guessBtn) guessBtn.disabled = true;
-
-            // 动态添加重新开始按钮
-            const restartBtn = document.createElement('button');
-            restartBtn.className = 'btn-weigh'; // 保持高亮样式
-            restartBtn.innerHTML = '<svg class="icon" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M3 21v-5h5"/></svg> 重新开始';
-            restartBtn.onclick = initGame;
-            gameControls.appendChild(restartBtn);
+            
+            isGameOver = true;
+            document.querySelectorAll('.ball').forEach(b => {
+                b.style.pointerEvents = 'none';
+                if (parseInt(b.innerText) === defectiveBallNum) {
+                    b.classList.remove('bg-primary-container', 'text-on-primary-container');
+                    b.classList.add('bg-error', 'text-on-error');
+                }
+            });
         }
 
-        // 彻底删除 revealAnswer 函数和相关提示逻辑
-
+        // Initialize on load
         window.onload = initGame;
     </script>
-</body>
 
+</body>
 </html>
