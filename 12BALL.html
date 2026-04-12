@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>12球疑云 - 清北智商挑战</title>
+    <style>
+        :root {
+            --bg-color: #FDFBF7;
+            --text-color: #7D7463;
+            --primary-btn: #A3C9A8;
+            --primary-btn-hover: #8BB590;
+            --danger-btn: #FFB5A7;
+            --info-btn: #A2D2FF;
+            --ball-color: #FDE8CD;
+            --ball-shadow: #E8D3B8;
+            --scale-wood: #D4A373;
+            --pan-color: #FAEDCD;
+        }
+
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 0;
+            padding: 20px;
+            user-select: none;
+        }
+
+        /* 标题与控制区 */
+        .header-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 5px;
+        }
+
+        h1 {
+            font-size: 26px;
+            margin: 0;
+            color: #8E8175;
+        }
+
+        .btn-restart {
+            background-color: #E2E2E2;
+            color: #7D7463;
+            padding: 6px 12px;
+            font-size: 14px;
+            border-radius: 15px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-restart:hover {
+            background-color: #D1D1D1;
+        }
+
+        p.subtitle {
+            font-size: 15px;
+            margin-top: 10px;
+            margin-bottom: 20px;
+            color: #A9A096;
+            text-align: center;
+            line-height: 1.5;
+        }
+
+        .highlight-text {
+            color: #E07A5F;
+            font-weight: bold;
+        }
+
+        .status {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            background: #fff;
+            padding: 10px 20px;
+            border-radius: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+            display: flex;
+            gap: 20px;
+        }
+
+        .highlight {
+            color: #E07A5F;
+            font-size: 22px;
+        }
+
+        .timer-warning {
+            color: #D62828 !important;
+        }
+
+        .icon {
+            width: 1.2em;
+            height: 1.2em;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2.2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            vertical-align: -0.2em;
+            display: inline-block;
+        }
+
+        .header-container .icon {
+            width: 1.5em;
+            height: 1.5em;
+        }
+
+        .scale-container {
+            position: relative;
+            width: 440px;
+            height: 400px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+        }
+
+        /* 顶部文字提示 */
+        .weigh-result {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 22px;
+            font-weight: bold;
+            padding: 5px 20px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.9);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: 10;
+        }
+
+        .scale-base {
+            width: 90px;
+            height: 300px;
+            background-color: var(--scale-wood);
+            border-radius: 45px 45px 15px 15px;
+            position: absolute;
+            bottom: 0;
+            box-shadow: inset -5px -5px 10px rgba(0, 0, 0, 0.05);
+            z-index: 2;
+        }
+
+        .scale-beam-wrapper {
+            position: absolute;
+            top: 100px;
+            width: 340px;
+            height: 20px;
+            z-index: 1;
+            transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .scale-beam {
+            width: 100%;
+            height: 14px;
+            background-color: var(--scale-wood);
+            border-radius: 10px;
+            position: absolute;
+            top: 3px;
+        }
+
+        .pan-container {
+            position: absolute;
+            top: 10px;
+            width: 140px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .pan-container.left {
+            left: -70px;
+        }
+
+        .pan-container.right {
+            right: -70px;
+        }
+
+        .pan-ropes {
+            width: 100px;
+            height: 80px;
+            border-left: 2px solid #ccc;
+            border-right: 2px solid #ccc;
+            border-bottom: 2px solid transparent;
+            border-radius: 50% 50% 0 0;
+            margin-bottom: -10px;
+        }
+
+        /* 托盘自适应向下扩展 */
+        .pan {
+            width: 140px;
+            min-height: 80px;
+            height: auto;
+            background-color: var(--pan-color);
+            border-radius: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-content: flex-start;
+            padding: 15px 10px;
+            box-sizing: border-box;
+            gap: 8px;
+            border: 2px dashed transparent;
+            transition: border 0.3s, background-color 0.3s;
+        }
+
+        .pan.drag-over {
+            border-color: var(--primary-btn);
+            background-color: #F1F6E9;
+        }
+
+        /* 球和球池 */
+        .pool {
+            width: 90%;
+            max-width: 500px;
+            min-height: 120px;
+            height: auto;
+            background-color: #FFF;
+            border-radius: 20px;
+            padding: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-content: flex-start;
+            gap: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+            margin-bottom: 20px;
+            border: 2px dashed transparent;
+            box-sizing: border-box;
+        }
+
+        .pool.drag-over {
+            border-color: var(--primary-btn);
+        }
+
+        .ball {
+            width: 38px;
+            height: 38px;
+            background-color: var(--ball-color);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            font-size: 16px;
+            color: #8E8175;
+            cursor: grab;
+            box-shadow: inset -3px -3px 6px var(--ball-shadow), 2px 2px 5px rgba(0, 0, 0, 0.1);
+            transition: transform 0.1s, background-color 0.3s;
+        }
+
+        .ball:active {
+            cursor: grabbing;
+            transform: scale(0.95);
+        }
+
+        /* 操作按钮 */
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        button {
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 16px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            transition: transform 0.2s, background-color 0.2s;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background-color: #E2E2E2 !important;
+            color: #7D7463 !important;
+        }
+
+        .btn-weigh {
+            background-color: var(--primary-btn);
+        }
+
+        .btn-weigh:hover {
+            background-color: var(--primary-btn-hover);
+        }
+
+        .btn-reset-pan {
+            background-color: #E2E2E2;
+            color: #7D7463;
+        }
+
+        .btn-reset-pan:hover {
+            background-color: #D1D1D1;
+        }
+
+        .btn-guess {
+            background-color: var(--danger-btn);
+        }
+
+        /* 快照记录区 */
+        .history-container {
+            width: 90%;
+            max-width: 500px;
+            background: #FFF;
+            border-radius: 15px;
+            padding: 15px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .history-title {
+            font-weight: bold;
+            color: #8E8175;
+            margin-bottom: 5px;
+            text-align: center;
+            border-bottom: 1px dashed #E2E2E2;
+            padding-bottom: 10px;
+        }
+
+        .history-item {
+            background-color: #FDFBF7;
+            padding: 10px;
+            border-radius: 10px;
+            font-size: 15px;
+            text-align: center;
+            letter-spacing: 1px;
+            color: #555;
+        }
+
+        /* 模态框 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(253, 251, 247, 0.9);
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .modal select {
+            padding: 8px;
+            font-size: 16px;
+            border-radius: 10px;
+            border: 1px solid #ccc;
+            margin: 10px;
+        }
+
+        /* 移动端适配 */
+        @media (max-width: 480px) {
+            body { padding: 10px; }
+            .header-container h1 { font-size: 22px; }
+            .subtitle { font-size: 13px; margin-bottom: 10px; }
+            .status { font-size: 16px; padding: 8px 15px; gap: 10px; }
+            .scale-container {
+                transform: scale(0.85); /* 缩放天平 */
+                transform-origin: top center;
+                height: 350px;
+                margin-bottom: 0px;
+                width: 100%;
+            }
+            .controls { gap: 8px; margin-bottom: 15px; }
+            button { padding: 8px 15px; font-size: 14px; border-radius: 15px; }
+            .pool { padding: 10px; gap: 8px; }
+            .ball { width: 34px; height: 34px; font-size: 14px; }
+            .history-container { padding: 10px; }
+            .history-item { font-size: 13px; padding: 6px; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="header-container">
+        <h1><svg class="icon" viewBox="0 0 24 24" style="stroke-width: 1.8;">
+                <path d="M16 16c3 0 5-2 5-2s-2-2-5-2V5" />
+                <path d="M8 16c-3 0-5-2-5-2s2-2 5-2V5" />
+                <path d="M12 3v18" />
+                <path d="M3 21h18" />
+            </svg> 12球疑云</h1>
+        <button class="btn-restart" onclick="initGame()">
+            <svg class="icon" viewBox="0 0 24 24">
+                <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
+                <path d="M21 3v5h-5" />
+                <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
+                <path d="M3 21v-5h5" />
+            </svg> 重新开始
+        </button>
+    </div>
+
+    <p class="subtitle">
+        拖拽小球到天平上。其中有1个重量异常，你有 3 次机会找出它！<br>
+        <span class="highlight-text">🔥 传说中的清北智商分界线，10分钟内做出来的都是学霸！</span>
+    </p>
+
+    <div class="status">
+        <div>次数：<span class="highlight" id="attempts">3</span>/3</div>
+        <div>倒计时：<span class="highlight" id="timer">10:00</span></div>
+    </div>
+
+    <div class="scale-container">
+        <div id="weighResultText" class="weigh-result">平衡</div>
+
+        <div class="scale-base"></div>
+        <div class="scale-beam-wrapper" id="beam">
+            <div class="scale-beam"></div>
+            <div class="pan-container left" id="panLeftContainer">
+                <div class="pan-ropes"></div>
+                <div class="pan" id="leftPan" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
+            </div>
+            <div class="pan-container right" id="panRightContainer">
+                <div class="pan-ropes"></div>
+                <div class="pan" id="rightPan" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="controls" id="gameControls">
+        <button class="btn-reset-pan" onclick="resetScaleBalls()">清空天平</button>
+        <button class="btn-weigh" onclick="weigh()">
+            <svg class="icon" viewBox="0 0 24 24" style="stroke-width: 1.8;">
+                <path d="M16 16c3 0 5-2 5-2s-2-2-5-2V5" />
+                <path d="M8 16c-3 0-5-2-5-2s2-2 5-2V5" />
+                <path d="M12 3v18" />
+                <path d="M3 21h18" />
+            </svg> 称重
+        </button>
+        <button class="btn-guess" onclick="openGuessModal()">
+            <svg class="icon" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="10" />
+                <circle cx="12" cy="12" r="6" />
+                <circle cx="12" cy="12" r="2" />
+            </svg> 提交答案
+        </button>
+    </div>
+
+    <div class="pool" id="ballPool" ondrop="drop(event)" ondragover="allowDrop(event)">
+    </div>
+
+    <div class="history-container">
+        <div class="history-title">📝 称重记录本</div>
+        <div id="historyLog">
+            <div style="text-align:center; color:#ccc; font-size: 12px; margin-top: 10px;">暂无记录</div>
+        </div>
+    </div>
+
+    <div class="modal" id="guessModal">
+        <div class="modal-content">
+            <h2>揭晓答案吧！</h2>
+            <p>你认为哪个是次品球？</p>
+            <select id="guessBall"></select>
+            <p>它是偏重还是偏轻？</p>
+            <select id="guessWeight">
+                <option value="heavy">偏重 (Heavier)</option>
+                <option value="light">偏轻 (Lighter)</option>
+            </select>
+            <br><br>
+            <button class="btn-guess" onclick="checkWin()">提交结果</button>
+            <button class="btn-reset-pan" onclick="closeGuessModal()">取消</button>
+        </div>
+    </div>
+
+    <script>
+        let attemptsLeft = 3;
+        let defectiveBallNum = 0;
+        let isHeavy = true;
+        let isGameOver = false;
+
+        let timeLeft = 600;
+        let timerInterval = null;
+
+        // 修改 initGame，在重新开始时清理动态按钮和禁用状态
+        function initGame() {
+            attemptsLeft = 3;
+            isGameOver = false;
+            document.getElementById('attempts').innerText = attemptsLeft;
+
+            // 清理状态
+            document.getElementById('weighResultText').style.opacity = '0';
+            document.getElementById('historyLog').innerHTML = '<div style="text-align:center; color:#ccc; font-size: 12px; margin-top: 10px;">暂无记录</div>';
+
+            // 恢复控制台按钮
+            const gameControls = document.getElementById('gameControls');
+            const restartBtn = gameControls.querySelector('button.btn-weigh[onclick="initGame()"]');
+            if (restartBtn) {
+                restartBtn.remove();
+            }
+            const panResetBtn = gameControls.querySelector('button.btn-reset-pan');
+            const weighBtn = gameControls.querySelector('button.btn-weigh');
+            const guessBtn = gameControls.querySelector('button.btn-guess');
+            if (panResetBtn) panResetBtn.disabled = false;
+            if (weighBtn) weighBtn.disabled = false;
+            if (guessBtn) guessBtn.disabled = false;
+
+            // 随机生成次品
+            defectiveBallNum = Math.floor(Math.random() * 12) + 1;
+            isHeavy = Math.random() > 0.5;
+
+            const pool = document.getElementById('ballPool');
+            const leftPan = document.getElementById('leftPan');
+            const rightPan = document.getElementById('rightPan');
+
+            pool.innerHTML = '';
+            leftPan.innerHTML = '';
+            rightPan.innerHTML = '';
+            resetScaleAnimation();
+
+            // 生成12个球
+            for (let i = 1; i <= 12; i++) {
+                const ball = document.createElement('div');
+                ball.className = 'ball';
+                ball.innerText = i;
+                ball.id = 'ball_' + i;
+                ball.draggable = true;
+                ball.ondragstart = drag;
+                pool.appendChild(ball);
+            }
+
+            // 初始化下拉框
+            const guessBallSelect = document.getElementById('guessBall');
+            guessBallSelect.innerHTML = '';
+            for (let i = 1; i <= 12; i++) {
+                guessBallSelect.innerHTML += `<option value="${i}">${i}号球</option>`;
+            }
+
+            clearInterval(timerInterval);
+            timeLeft = 600;
+            updateTimerDisplay();
+            timerInterval = setInterval(timerTick, 1000);
+        }
+
+        function timerTick() {
+            if (isGameOver) return;
+            timeLeft--;
+            updateTimerDisplay();
+
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                alert("⏰ 10分钟时间到！挑战结束，强制提交答案！");
+                openGuessModal();
+            }
+        }
+
+        function updateTimerDisplay() {
+            const timerEl = document.getElementById('timer');
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            timerEl.innerText = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+
+            if (timeLeft <= 60) timerEl.classList.add('timer-warning');
+            else timerEl.classList.remove('timer-warning');
+        }
+
+        function allowDrop(ev) {
+            ev.preventDefault();
+            ev.currentTarget.classList.add('drag-over');
+        }
+
+        function drag(ev) {
+            if (isGameOver) {
+                ev.preventDefault();
+                return;
+            }
+            ev.dataTransfer.setData("text", ev.target.id);
+            // 拖拽时隐藏上次的提示文本
+            document.getElementById('weighResultText').style.opacity = '0';
+        }
+
+        function drop(ev) {
+            ev.preventDefault();
+            document.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
+            if (isGameOver) return;
+
+            const data = ev.dataTransfer.getData("text");
+            const ball = document.getElementById(data);
+
+            let target = ev.target;
+            while (target && !target.classList.contains('pool') && !target.classList.contains('pan')) {
+                target = target.parentElement;
+            }
+
+            if (target) {
+                target.appendChild(ball);
+                resetScaleAnimation();
+            }
+        }
+
+        document.addEventListener('dragleave', (ev) => {
+            if (ev.target.classList && (ev.target.classList.contains('pan') || ev.target.classList.contains('pool'))) {
+                ev.target.classList.remove('drag-over');
+            }
+        });
+
+        function weigh() {
+            if (isGameOver) return;
+            if (attemptsLeft <= 0) return alert("称重次数已用完！请直接点击“提交答案”作答。");
+
+            const leftBalls = Array.from(document.getElementById('leftPan').children);
+            const rightBalls = Array.from(document.getElementById('rightPan').children);
+
+            if (leftBalls.length === 0 && rightBalls.length === 0) {
+                return alert("天平上空空如也哦~");
+            }
+
+            const getNums = (balls) => balls.map(b => b.innerText).sort((a, b) => a - b).join(', ');
+            const leftStr = leftBalls.length ? `[${getNums(leftBalls)}]` : '[空]';
+            const rightStr = rightBalls.length ? `[${getNums(rightBalls)}]` : '[空]';
+
+            attemptsLeft--;
+            document.getElementById('attempts').innerText = attemptsLeft;
+
+            let leftWeight = 0;
+            let rightWeight = 0;
+            const standardWeight = 10;
+            const badWeight = isHeavy ? 11 : 9;
+
+            leftBalls.forEach(ball => {
+                let num = parseInt(ball.innerText);
+                leftWeight += (num === defectiveBallNum) ? badWeight : standardWeight;
+            });
+
+            rightBalls.forEach(ball => {
+                let num = parseInt(ball.innerText);
+                rightWeight += (num === defectiveBallNum) ? badWeight : standardWeight;
+            });
+
+            let visualLeftW = leftWeight;
+            let visualRightW = rightWeight;
+            if (leftBalls.length > rightBalls.length) visualLeftW += 100;
+            if (rightBalls.length > leftBalls.length) visualRightW += 100;
+
+            const beam = document.getElementById('beam');
+            const panLeft = document.getElementById('panLeftContainer');
+            const panRight = document.getElementById('panRightContainer');
+            const resultText = document.getElementById('weighResultText');
+
+            let angle = 0;
+            let resultSymbol = '=';
+
+            if (visualLeftW > visualRightW) {
+                angle = -12;
+                resultSymbol = '重于 (>)';
+                resultText.innerText = '左 边 重';
+                resultText.style.color = '#D62828';
+            } else if (visualRightW > visualLeftW) {
+                angle = 12;
+                resultSymbol = '轻于 (<)';
+                resultText.innerText = '左 边 轻';
+                resultText.style.color = '#0077B6';
+            } else {
+                resultSymbol = '等于 (=)';
+                resultText.innerText = '天 平 平 衡';
+                resultText.style.color = '#2A9D8F';
+            }
+
+            resultText.style.opacity = '1';
+            beam.style.transform = `rotate(${angle}deg)`;
+            panLeft.style.transform = `rotate(${-angle}deg) translateY(${angle * 2.5}px)`;
+            panRight.style.transform = `rotate(${-angle}deg) translateY(${-angle * 2.5}px)`;
+
+            addHistoryRecord(3 - attemptsLeft, leftStr, resultSymbol, rightStr);
+
+            if (attemptsLeft === 0) {
+                setTimeout(() => {
+                    alert("3次称重机会用完啦！快告诉我你的推理结果吧！");
+                    openGuessModal();
+                }, 1000);
+            }
+        }
+
+        function addHistoryRecord(round, leftStr, symbol, rightStr) {
+            const logContainer = document.getElementById('historyLog');
+            if (round === 1) logContainer.innerHTML = '';
+
+            const item = document.createElement('div');
+            item.className = 'history-item';
+
+            let colorSymbol = symbol;
+            if (symbol.includes('>')) colorSymbol = `<span style="color:#D62828; font-weight:bold;">${symbol}</span>`;
+            if (symbol.includes('<')) colorSymbol = `<span style="color:#0077B6; font-weight:bold;">${symbol}</span>`;
+            if (symbol.includes('=')) colorSymbol = `<span style="color:#2A9D8F; font-weight:bold;">${symbol}</span>`;
+
+            item.innerHTML = `<strong>第 ${round} 次：</strong> ${leftStr} ${colorSymbol} ${rightStr}`;
+            logContainer.appendChild(item);
+        }
+
+        function resetScaleBalls() {
+            if (isGameOver) return;
+            const pool = document.getElementById('ballPool');
+            const pans = document.querySelectorAll('.pan .ball');
+            pans.forEach(ball => pool.appendChild(ball));
+            resetScaleAnimation();
+            document.getElementById('weighResultText').style.opacity = '0';
+        }
+
+        function resetScaleAnimation() {
+            const beam = document.getElementById('beam');
+            const panLeft = document.getElementById('panLeftContainer');
+            const panRight = document.getElementById('panRightContainer');
+            beam.style.transform = `rotate(0deg)`;
+            panLeft.style.transform = `rotate(0deg) translateY(0)`;
+            panRight.style.transform = `rotate(0deg) translateY(0)`;
+        }
+
+        function openGuessModal() {
+            if (isGameOver) return;
+            document.getElementById('guessModal').style.display = 'flex';
+        }
+
+        function closeGuessModal() {
+            if (timeLeft <= 0) return alert("时间已到，必须提交答案！");
+            document.getElementById('guessModal').style.display = 'none';
+        }
+
+        // 修改 checkWin，移除验牌逻辑，动态添加重新开始按钮，禁用其他按钮
+        function checkWin() {
+            const guessBallNum = parseInt(document.getElementById('guessBall').value);
+            const guessWeightStr = document.getElementById('guessWeight').value;
+            const guessIsHeavy = (guessWeightStr === 'heavy');
+
+            closeGuessModal();
+            clearInterval(timerInterval);
+            isGameOver = true;
+
+            const timeUsed = 600 - timeLeft;
+            const minutesUsed = Math.floor(timeUsed / 60);
+            const secondsUsed = timeUsed % 60;
+            const timeStr = `${minutesUsed}分${secondsUsed}秒`;
+
+            let message = '';
+            if (guessBallNum === defectiveBallNum && guessIsHeavy === isHeavy) {
+                message = `🎉 恭喜学霸通关！\n\n次品确实是 ${defectiveBallNum} 号，且偏${isHeavy ? '重' : '轻'}！\n你用了 ${timeStr}，共称重 ${3 - attemptsLeft} 次。`;
+            } else {
+                message = `💔 遗憾猜错...\n\n正确的次品是 ${defectiveBallNum} 号，它偏${isHeavy ? '重' : '轻'}。\n别灰心，再来一局！`;
+            }
+
+            // 修改提示文本，移除“点击下方我要验牌”
+            alert(message);
+
+            // 在原控制台旁边添加重新开始按钮，禁用其他按钮
+            const gameControls = document.getElementById('gameControls');
+
+            // 禁用动作按钮
+            const panResetBtn = gameControls.querySelector('button.btn-reset-pan');
+            const weighBtn = gameControls.querySelector('button.btn-weigh');
+            const guessBtn = gameControls.querySelector('button.btn-guess');
+
+            if (panResetBtn) panResetBtn.disabled = true;
+            if (weighBtn) weighBtn.disabled = true;
+            if (guessBtn) guessBtn.disabled = true;
+
+            // 动态添加重新开始按钮
+            const restartBtn = document.createElement('button');
+            restartBtn.className = 'btn-weigh'; // 保持高亮样式
+            restartBtn.innerHTML = '<svg class="icon" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M3 21v-5h5"/></svg> 重新开始';
+            restartBtn.onclick = initGame;
+            gameControls.appendChild(restartBtn);
+        }
+
+        // 彻底删除 revealAnswer 函数和相关提示逻辑
+
+        window.onload = initGame;
+    </script>
+</body>
+
+</html>
