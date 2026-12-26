@@ -1,692 +1,1248 @@
-<!DOCTYPE html>
-<html class="light" lang="zh-CN">
-
+<!doctype html>
+<html lang="zh-CN">
 <head>
-    <meta charset="utf-8" />
-    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport" />
-    <title>12球疑云 - Balance Logic</title>
-    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
-        rel="stylesheet" />
-    <script id="tailwind-config">
-        tailwind.config = {
-            darkMode: "class",
-            theme: {
-                extend: {
-                    "colors": {
-                        "surface-dim": "#d4dcd9", "secondary-dim": "#7c4524", "error-dim": "#67040d", "surface-container-low": "#f1f4f2", "tertiary-container": "#fbf3e4", "on-secondary": "#fff7f5", "error-container": "#fa746f", "on-tertiary-fixed-variant": "#6b665a", "inverse-on-surface": "#9b9d9c", "error": "#a83836", "primary-fixed": "#a1f4ca", "surface-tint": "#116c4c", "on-primary-fixed-variant": "#096948", "tertiary-dim": "#575348", "inverse-surface": "#0c0f0e", "surface-variant": "#dde4e1", "surface-container-lowest": "#ffffff", "surface": "#f8faf8", "on-surface-variant": "#59615f", "background": "#f8faf8", "on-error": "#fff7f6", "tertiary-fixed-dim": "#ece5d6", "secondary-fixed": "#ffdbca", "on-tertiary-container": "#605b50", "on-secondary-fixed": "#643213", "tertiary-fixed": "#fbf3e4", "on-secondary-fixed-variant": "#864d2c", "primary": "#116c4c", "surface-container-high": "#e4e9e7", "on-primary-fixed": "#004931", "secondary-container": "#ffdbca", "on-tertiary-fixed": "#4d493f", "surface-container": "#eaefec", "tertiary": "#635f53", "outline": "#757c7a", "surface-container-highest": "#dde4e1", "surface-bright": "#f8faf8", "on-tertiary": "#fff8ed", "secondary": "#8a502f", "primary-dim": "#005f41", "primary-fixed-dim": "#93e5bc", "on-error-container": "#6e0a12", "on-surface": "#2d3432", "on-background": "#2d3432", "outline-variant": "#acb3b1", "inverse-primary": "#a9fcd2", "on-primary-container": "#005e40", "primary-container": "#a1f4ca", "secondary-fixed-dim": "#ffc9ad", "on-secondary-container": "#7a4423", "on-primary": "#e6ffef"
-                    },
-                    "borderRadius": {
-                        "DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px"
-                    },
-                    "fontFamily": {
-                        "headline": ["Plus Jakarta Sans"], "body": ["Manrope"], "label": ["Manrope"]
-                    }
-                },
-            },
-        }
-    </script>
-    <style>
-        body {
-            min-height: max(884px, 100dvh);
-            overflow-x: hidden;
-            user-select: none;
-        }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" href="data:,">
+<title>12球疑云 · IQ-GAME</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0B100E; --bg2:#16211B;
+  --ink:#F2F5F0; --muted:#A9B8AE; --faint:#71837A;
+  --glass:rgba(255,255,255,.065); --glass-strong:rgba(255,255,255,.095);
+  --glass-border:rgba(255,255,255,.11); --hairline:rgba(255,255,255,.09);
+  --shadow:0 30px 70px rgba(0,0,0,.52),0 4px 16px rgba(0,0,0,.36);
+  --emerald:#35C48D; --emerald-deep:#1E9E6E; --emerald-soft:rgba(53,196,141,.14);
+  --brass:#D9B96A; --brass-deep:#A8843F;
+  --brass-grad:linear-gradient(180deg,#8A6D3B 0%,#E3C27A 36%,#C9A355 62%,#8A6D3B 100%);
+  --amber:#F5B544; --amber-bg:rgba(245,158,11,.16);
+  --blue:#8AB8F5; --blue-bg:rgba(96,150,240,.16);
+  --red:#F08A7A; --red-bg:rgba(220,80,60,.16);
+  --ball-ink:#F4F7F2;
+  --ball-bg:radial-gradient(circle at 31% 24%,#E7F0E8 0%,#A7BCA9 18%,#5E7263 46%,#35473B 78%,#223129 100%);
+  --ball-shadow:inset -6px -9px 16px rgba(0,0,0,.42),inset 3px 4px 8px rgba(255,255,255,.28),0 10px 18px rgba(0,0,0,.45),0 2px 5px rgba(53,196,141,.10);
+  --tray:rgba(227,194,122,.55);
+  --stage-bg:
+    radial-gradient(880px 520px at 50% 6%, rgba(226,242,230,.15), transparent 62%),
+    radial-gradient(640px 460px at -8% 88%, rgba(53,196,141,.13), transparent 64%),
+    radial-gradient(560px 420px at 108% 78%, rgba(217,154,43,.09), transparent 64%),
+    radial-gradient(1200px 800px at 50% 38%, #16211B 0%, #0B100E 72%);
+  --grid-line:rgba(255,255,255,.035);
+  --vignette:radial-gradient(120% 90% at 50% 42%, transparent 55%, rgba(0,0,0,.5) 100%);
+  --watermark:rgba(242,245,240,.045);
+  --watermark-stroke:rgba(217,185,106,.13);
+  --radius:28px;
+}
+:root[data-theme="light"]{
+  color-scheme:light;
+  --bg:#F5F3EE; --bg2:#ECE8DD;
+  --ink:#1E2A24; --muted:#5C6B61; --faint:#8B968D;
+  --glass:rgba(255,255,255,.62); --glass-strong:rgba(255,255,255,.85);
+  --glass-border:rgba(255,255,255,.8); --hairline:rgba(30,42,36,.10);
+  --shadow:0 26px 56px rgba(84,72,40,.16),0 3px 10px rgba(84,72,40,.08);
+  --emerald:#0E7A55; --emerald-deep:#0A5F42; --emerald-soft:rgba(14,122,85,.11);
+  --brass:#9A7B34; --brass-deep:#7E6428;
+  --amber:#B45309; --amber-bg:rgba(245,158,11,.15);
+  --blue:#1D4ED8; --blue-bg:rgba(59,130,246,.12);
+  --red:#C2410C; --red-bg:rgba(220,38,38,.10);
+  --ball-ink:#243129;
+  --ball-bg:radial-gradient(circle at 31% 24%,#FFFFFF 0%,#F2F4EF 26%,#D8DED6 58%,#B4C0B6 100%);
+  --ball-shadow:inset -5px -8px 14px rgba(60,80,66,.20),inset 3px 4px 7px rgba(255,255,255,.9),0 9px 17px rgba(84,72,40,.18);
+  --tray:rgba(168,132,63,.5);
+  --stage-bg:
+    radial-gradient(880px 520px at 50% 4%, rgba(255,255,255,.95), transparent 62%),
+    radial-gradient(640px 460px at -8% 90%, rgba(53,196,141,.14), transparent 64%),
+    radial-gradient(560px 420px at 108% 76%, rgba(217,154,43,.16), transparent 64%),
+    radial-gradient(1200px 820px at 50% 36%, #F8F6F0 0%, #ECE8DD 78%);
+  --grid-line:rgba(30,42,36,.045);
+  --vignette:radial-gradient(120% 90% at 50% 42%, transparent 60%, rgba(120,104,64,.14) 100%);
+  --watermark:rgba(30,42,36,.04);
+  --watermark-stroke:rgba(154,123,52,.16);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; min-height:100dvh; color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+  background:var(--stage-bg); background-attachment:fixed;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  overflow-x:hidden;
+}
+body::before{ /* fine grid + grain */
+  content:""; position:fixed; inset:0; z-index:0; pointer-events:none;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E"),
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size:140px 140px,44px 44px,44px 44px;
+  opacity:.5;
+  -webkit-mask-image:radial-gradient(90% 75% at 50% 40%, #000 30%, transparent 100%);
+          mask-image:radial-gradient(90% 75% at 50% 40%, #000 30%, transparent 100%);
+}
+body::after{ /* vignette */
+  content:""; position:fixed; inset:0; z-index:0; pointer-events:none;
+  background:var(--vignette);
+}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,[tabindex]:focus-visible{outline:3px solid rgba(53,196,141,.55);outline-offset:2px}
+.glass{
+  background:var(--glass);
+  -webkit-backdrop-filter:blur(20px) saturate(1.45); backdrop-filter:blur(20px) saturate(1.45);
+  border:1px solid var(--glass-border);
+  box-shadow:var(--shadow), inset 0 1px 0 rgba(255,255,255,.22);
+  border-radius:var(--radius);
+}
+.wrap{position:relative;z-index:1;max-width:1140px;margin:0 auto;padding:22px 18px 30px}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes popIn{0%{opacity:0;transform:scale(.4) translateY(10px)}70%{transform:scale(1.08)}100%{opacity:1;transform:none}}
 
-        .glass-effect {
-            background: rgba(255, 255, 255, 0.6);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-        }
+/* ---------- start ---------- */
+#startScreen{position:relative;min-height:calc(100dvh - 52px);display:flex;align-items:center;justify-content:center;padding:14px 0 26px}
+.start-watermark{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-54%);
+  font-size:min(62vw,600px);font-weight:900;line-height:1;letter-spacing:-.04em;
+  color:var(--watermark);-webkit-text-stroke:1.5px var(--watermark-stroke);
+  pointer-events:none;user-select:none;font-variant-numeric:tabular-nums;
+}
+.start-card{width:min(620px,100%);padding:40px 42px 32px;text-align:center;position:relative}
+.start-card>*{animation:rise .7s cubic-bezier(.22,.9,.32,1) both}
+.start-card>*:nth-child(2){animation-delay:.05s}
+.start-card>*:nth-child(3){animation-delay:.12s}
+.start-card>*:nth-child(4){animation-delay:.19s}
+.start-card>*:nth-child(5){animation-delay:.26s}
+.start-card>*:nth-child(6){animation-delay:.34s}
+.start-card>*:nth-child(7){animation-delay:.42s}
+.start-card>*:nth-child(8){animation-delay:.5s}
+.start-card>*:nth-child(9){animation-delay:.58s}
+.theme-btn{
+  position:absolute;top:16px;right:16px;width:42px;height:42px;border-radius:50%;
+  border:1px solid var(--glass-border);background:var(--glass-strong);color:var(--brass);
+  display:grid;place-items:center;font-size:17px;line-height:1;z-index:2;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 6px 16px rgba(0,0,0,.18);
+}
+.scale-mark{width:58px;height:58px;margin:0 auto 8px;color:var(--brass);filter:drop-shadow(0 4px 10px rgba(217,185,106,.35))}
+.eyebrow{margin:0 0 10px;font-size:12px;font-weight:700;letter-spacing:.42em;text-indent:.42em;color:var(--brass)}
+h1{margin:0;font-size:58px;letter-spacing:-.01em;font-weight:900;line-height:1.08}
+.tagline{margin:12px 0 0;color:var(--amber);font-weight:650;font-size:15px;letter-spacing:.1em}
+.hero-balls{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:28px auto 2px;max-width:440px}
+.hero-ball{
+  width:52px;height:52px;border-radius:50%;display:grid;place-items:center;position:relative;
+  font-weight:750;font-size:16px;color:var(--ball-ink);font-variant-numeric:tabular-nums;
+  background:var(--ball-bg);box-shadow:var(--ball-shadow);
+  animation:popIn .55s cubic-bezier(.3,1.5,.45,1) both;
+}
+.hero-ball::before{content:"";position:absolute;left:22%;top:13%;width:26%;height:17%;border-radius:50%;background:rgba(255,255,255,.85);filter:blur(2px);transform:rotate(-24deg)}
+.hero-ball.mystery{
+  background:radial-gradient(circle at 31% 24%,#FFF3D6 0%,#F2D488 34%,#D9A93F 68%,#A87B24 100%);
+  color:#6B4A05;box-shadow:0 0 0 3px rgba(227,194,122,.45),0 12px 26px rgba(217,169,63,.45),inset -5px -8px 14px rgba(107,74,5,.35);
+}
+.rules{text-align:left;margin:26px 0 0;padding:18px 20px;border-radius:20px;background:var(--glass-strong);border:1px solid var(--hairline);box-shadow:inset 0 1px 0 rgba(255,255,255,.16)}
+.rules p{margin:0;font-size:14.5px;line-height:1.78;color:var(--muted)}
+.rules p+p{margin-top:9px}
+.rules b{color:var(--ink)}
+.rules .n{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--emerald-soft);color:var(--emerald);font-size:12px;font-weight:800;margin-right:8px;vertical-align:-4px;box-shadow:inset 0 0 0 1px rgba(53,196,141,.35)}
+.mode-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px;text-align:left}
+.mode-card{
+  padding:16px 18px;border-radius:20px;border:1.5px solid var(--hairline);
+  background:var(--glass-strong);text-align:left;min-height:44px;color:var(--ink);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16);
+  transition:border-color .18s,box-shadow .18s,transform .18s;
+}
+.mode-card:hover{transform:translateY(-2px)}
+.mode-card .mt{font-weight:800;font-size:16.5px;display:flex;align-items:center;gap:9px}
+.mode-card .md{margin-top:6px;font-size:13px;line-height:1.65;color:var(--muted)}
+.mode-card[aria-checked="true"]{border-color:var(--emerald);box-shadow:0 0 0 3px var(--emerald-soft),0 12px 26px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.2)}
+.mode-dot{width:10px;height:10px;border-radius:50%;border:2px solid var(--faint);flex:none}
+.mode-card[aria-checked="true"] .mode-dot{background:var(--emerald);border-color:var(--emerald);box-shadow:0 0 10px rgba(53,196,141,.8)}
+.start-btn{
+  margin-top:22px;width:100%;min-height:58px;border:none;border-radius:999px;
+  background:linear-gradient(180deg,#45D69E,var(--emerald) 52%,var(--emerald-deep));
+  color:#06231A;font-size:17.5px;font-weight:850;letter-spacing:.1em;
+  box-shadow:0 16px 36px rgba(53,196,141,.38),inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 6px rgba(0,60,40,.25);
+  transition:transform .15s,box-shadow .15s;
+}
+:root[data-theme="light"] .start-btn{color:#fff}
+.start-btn:hover{transform:translateY(-2px);box-shadow:0 20px 42px rgba(53,196,141,.45),inset 0 1px 0 rgba(255,255,255,.55)}
+.start-btn:active{transform:translateY(1px) scale(.99)}
+.stats-line{margin-top:17px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.stats-line b{color:var(--brass)}
 
-        .material-symbols-outlined {
-            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
-        }
+/* ---------- game layout ---------- */
+#gameScreen{display:none}
+#gameScreen.on{display:block}
+#gameScreen.on .stage-card{animation:rise .6s cubic-bezier(.22,.9,.32,1) both}
+#gameScreen.on .side-card{animation:rise .6s cubic-bezier(.22,.9,.32,1) both}
+#gameScreen.on .side-card:nth-child(2){animation-delay:.08s}
+#gameScreen.on .side-card:nth-child(3){animation-delay:.16s}
+.topbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.topbar .spacer{flex:1}
+.pill{
+  display:inline-flex;align-items:center;gap:9px;min-height:42px;padding:7px 17px;border-radius:999px;
+  background:var(--glass);border:1px solid var(--glass-border);color:var(--ink);
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 8px 20px rgba(0,0,0,.18);
+  font-size:14.5px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+.pill .lbl{color:var(--muted);font-weight:550;font-size:13px}
+#modePill{color:var(--brass);letter-spacing:.06em}
+.dots{display:inline-flex;gap:6px}
+.dot{width:11px;height:11px;border-radius:50%;background:var(--emerald);box-shadow:0 0 10px rgba(53,196,141,.75),0 0 0 3px var(--emerald-soft);transition:background .3s,box-shadow .3s,transform .3s}
+.dot.spent{background:transparent;box-shadow:inset 0 0 0 2px var(--faint);transform:scale(.82)}
+#timerPill.danger{color:#FF8A7A;border-color:rgba(255,120,100,.5);animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,110,90,0)}50%{box-shadow:0 0 0 6px rgba(255,110,90,.18)}}
+.icon-btn{
+  width:42px;height:42px;border-radius:50%;border:1px solid var(--glass-border);color:var(--brass);
+  background:var(--glass);display:grid;place-items:center;font-size:16px;
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 8px 20px rgba(0,0,0,.18);
+  transition:transform .15s;
+}
+.icon-btn:hover{transform:translateY(-1px)}
+.icon-btn:active{transform:scale(.94)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 312px;gap:18px;align-items:start}
+.stage-card{padding:20px 22px 22px;position:relative;overflow:hidden}
+.stage-card::before{ /* spotlight pool on the stage */
+  content:"";position:absolute;left:50%;top:-120px;width:640px;height:420px;transform:translateX(-50%);
+  background:radial-gradient(closest-side,rgba(226,242,230,.13),transparent);
+  pointer-events:none;
+}
+:root[data-theme="light"] .stage-card::before{background:radial-gradient(closest-side,rgba(255,255,255,.75),transparent)}
+.side{display:flex;flex-direction:column;gap:18px}
+.side-card{padding:19px 20px}
+.side-card h2{margin:0 0 13px;font-size:13px;font-weight:800;letter-spacing:.22em;color:var(--brass)}
+.empty-note{font-size:13.5px;line-height:1.75;color:var(--muted);margin:0}
+.history{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
+.history li{
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  padding:11px 13px;border-radius:15px;background:var(--glass-strong);border:1px solid var(--hairline);
+  font-size:13.5px;font-variant-numeric:tabular-nums;box-shadow:inset 0 1px 0 rgba(255,255,255,.14);
+  animation:rise .4s ease both;
+}
+.history .hn{color:var(--faint);font-weight:700;font-size:12px;white-space:nowrap}
+.history .expr{font-weight:700;letter-spacing:.01em}
+.badge{margin-left:auto;padding:3px 11px;border-radius:999px;font-size:12px;font-weight:800;white-space:nowrap}
+.badge.left{background:var(--amber-bg);color:var(--amber);box-shadow:inset 0 0 0 1px rgba(245,158,11,.4)}
+.badge.right{background:var(--blue-bg);color:var(--blue);box-shadow:inset 0 0 0 1px rgba(96,150,240,.4)}
+.badge.balance{background:var(--emerald-soft);color:var(--emerald);box-shadow:inset 0 0 0 1px rgba(53,196,141,.4)}
+.legend{display:flex;flex-direction:column;gap:11px;font-size:13.5px;color:var(--muted);line-height:1.55}
+.legend b{color:var(--ink)}
+.legend .row{display:flex;gap:11px;align-items:flex-start}
+.mini-badge{flex:none;width:23px;height:23px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800;margin-top:1px}
+.mini-badge.heavy{background:var(--amber-bg);color:var(--amber);box-shadow:inset 0 0 0 1.5px rgba(245,158,11,.55)}
+.mini-badge.light{background:var(--blue-bg);color:var(--blue);box-shadow:inset 0 0 0 1.5px rgba(96,150,240,.5)}
+.mini-badge.excl{background:var(--emerald-soft);color:var(--emerald);box-shadow:inset 0 0 0 1.5px rgba(53,196,141,.5)}
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.stat-grid .v{font-size:23px;font-weight:850;font-variant-numeric:tabular-nums}
+.stat-grid .k{margin-top:3px;font-size:12px;color:var(--muted);letter-spacing:.08em}
 
-        .sphere-shadow {
-            box-shadow: inset -4px -4px 8px rgba(0, 0, 0, 0.1), inset 4px 4px 8px rgba(255, 255, 255, 0.8);
-        }
+/* mode switch + banner */
+.toolbar{display:flex;align-items:center;gap:13px;flex-wrap:wrap;position:relative;z-index:2}
+.seg{display:inline-flex;padding:4px;border-radius:999px;background:var(--glass-strong);border:1px solid var(--hairline);box-shadow:inset 0 1px 0 rgba(255,255,255,.16)}
+.seg button{
+  border:none;background:transparent;min-height:38px;padding:6px 21px;border-radius:999px;
+  font-size:14.5px;font-weight:750;color:var(--muted);transition:background .18s,color .18s,box-shadow .18s;
+}
+.seg button[aria-pressed="true"]{background:linear-gradient(180deg,#45D69E,var(--emerald-deep));color:#06231A;box-shadow:0 6px 16px rgba(53,196,141,.4),inset 0 1px 0 rgba(255,255,255,.5)}
+:root[data-theme="light"] .seg button[aria-pressed="true"]{color:#fff}
+.toolbar .hint{font-size:13px;color:var(--faint)}
+.result-banner{
+  margin-top:16px;min-height:50px;display:flex;align-items:center;justify-content:center;gap:10px;
+  padding:11px 18px;border-radius:16px;text-align:center;position:relative;z-index:2;
+  font-size:16px;font-weight:780;letter-spacing:.03em;
+  background:var(--glass-strong);border:1px solid var(--hairline);color:var(--muted);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16);
+  transition:background .3s,color .3s,border-color .3s,opacity .3s;
+}
+.result-banner.left,.result-banner.right,.result-banner.balance{animation:bannerIn .65s cubic-bezier(.22,.9,.32,1) both}
+@keyframes bannerIn{from{letter-spacing:.34em;opacity:0;transform:translateY(4px)}to{letter-spacing:.05em;opacity:1;transform:none}}
+.result-banner.left{background:var(--amber-bg);color:var(--amber);border-color:rgba(245,158,11,.45)}
+.result-banner.right{background:var(--blue-bg);color:var(--blue);border-color:rgba(96,150,240,.45)}
+.result-banner.balance{background:var(--emerald-soft);color:var(--emerald);border-color:rgba(53,196,141,.45)}
+.result-banner.stale{opacity:.65;font-weight:650}
 
-        /* 避免浏览器默认触摸滑动，解决拖拽滚动冲突 */
-        .pan,
-        .pool,
-        .ball {
-            touch-action: none;
-        }
+/* ---------- scale ---------- */
+.scale-stage{position:relative;height:326px;margin-top:8px;--tilt:0deg;z-index:1}
+.beam{
+  position:absolute;top:48px;left:15%;right:15%;height:11px;border-radius:99px;
+  background:
+    repeating-linear-gradient(90deg, rgba(90,66,20,.45) 0 1.5px, transparent 1.5px 26px),
+    var(--brass-grad);
+  transform:rotate(var(--tilt));transform-origin:50% 50%;
+  transition:transform 1.05s cubic-bezier(.28,1.7,.4,1);
+  box-shadow:0 5px 14px rgba(0,0,0,.4),inset 0 1px 1px rgba(255,246,214,.8);
+  z-index:2;
+}
+.beam::before,.beam::after{ /* finial knobs */
+  content:"";position:absolute;top:50%;width:19px;height:19px;border-radius:50%;
+  background:radial-gradient(circle at 34% 28%,#FFF3D6,#E3C27A 45%,#A8843F 82%);
+  transform:translateY(-50%);
+  box-shadow:0 4px 10px rgba(0,0,0,.4),inset 0 -2px 4px rgba(107,74,5,.5);
+}
+.beam::before{left:-7px}.beam::after{right:-7px}
+.pillar{
+  position:absolute;left:50%;top:44px;transform:translateX(-50%);
+  width:15px;height:224px;border-radius:99px;
+  background:linear-gradient(90deg,#6E5527,#E3C27A 42%,#C9A355 62%,#6E5527);
+  box-shadow:0 8px 20px rgba(0,0,0,.35),inset 0 0 3px rgba(107,74,5,.5);
+}
+.pillar::before{ /* capital */
+  content:"";position:absolute;left:50%;top:-4px;transform:translateX(-50%);
+  width:34px;height:12px;border-radius:6px;background:var(--brass-grad);
+  box-shadow:0 3px 8px rgba(0,0,0,.35);
+}
+.pivot{
+  position:absolute;left:50%;top:53px;transform:translate(-50%,-50%);
+  width:30px;height:30px;border-radius:50%;z-index:3;
+  background:radial-gradient(circle at 34% 28%,#FFF6DC,#E3C27A 48%,#A8843F 85%);
+  box-shadow:0 0 0 3px rgba(227,194,122,.35),0 6px 16px rgba(0,0,0,.45),inset 0 -3px 6px rgba(107,74,5,.55);
+}
+.base{
+  position:absolute;left:50%;bottom:30px;transform:translateX(-50%);
+  width:196px;height:17px;border-radius:99px;
+  background:linear-gradient(180deg,#8A6D3B,#5E4A20 70%,#463717);
+  box-shadow:0 12px 26px rgba(0,0,0,.5),inset 0 1px 1px rgba(255,243,214,.55);
+}
+.base::before{ /* stepped plinth */
+  content:"";position:absolute;left:50%;bottom:14px;transform:translateX(-50%);
+  width:104px;height:20px;border-radius:12px 12px 4px 4px;
+  background:linear-gradient(180deg,#A8843F,#6E5527);
+  box-shadow:inset 0 1px 1px rgba(255,243,214,.6),0 4px 10px rgba(0,0,0,.35);
+}
+.base::after{ /* floor shadow pool */
+  content:"";position:absolute;left:50%;top:14px;transform:translateX(-50%);
+  width:250px;height:26px;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(0,0,0,.42),transparent);
+}
+:root[data-theme="light"] .base::after{background:radial-gradient(closest-side,rgba(84,72,40,.28),transparent)}
+.pan-wrap{
+  position:absolute;top:10px;width:222px;margin-left:-111px;
+  transform:rotate(calc(var(--tilt) * -1));transform-origin:50% 0;
+  transition:transform 1.05s cubic-bezier(.28,1.7,.4,1);
+  z-index:2;
+}
+.pan-wrap.left{left:0}
+.pan-wrap.right{right:0;margin-left:0;margin-right:-111px}
+.pan{
+  position:relative;margin-top:92px;padding:12px 11px 30px;min-height:132px;
+  border-radius:22px;border:1px solid var(--glass-border);
+  background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.03) 55%,rgba(227,194,122,.07));
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -14px 24px rgba(0,0,0,.14),0 18px 34px rgba(0,0,0,.3);
+  transition:border-color .18s,background .18s,box-shadow .18s;
+}
+:root[data-theme="light"] .pan{background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,.35) 55%,rgba(227,194,122,.16))}
+.pan::before,.pan::after{ /* hanging strings */
+  content:"";position:absolute;top:-90px;width:2px;height:94px;
+  background:linear-gradient(180deg,rgba(227,194,122,.9),rgba(168,132,63,.55));
+}
+.pan::before{left:30px;transform:rotate(15deg);transform-origin:bottom}
+.pan::after{right:30px;transform:rotate(-15deg);transform-origin:bottom}
+.pan .tray{ /* brass-rimmed bowl */
+  position:absolute;left:7px;right:7px;bottom:9px;height:17px;border-radius:50%;
+  background:radial-gradient(ellipse at 50% 26%,rgba(255,246,220,.85),var(--tray) 55%,rgba(110,85,39,.75) 92%);
+  box-shadow:0 8px 16px rgba(0,0,0,.32),inset 0 2px 3px rgba(255,255,255,.75),inset 0 -3px 6px rgba(107,74,5,.45);
+}
+.pan-label{
+  position:absolute;top:-34px;left:50%;transform:translateX(-50%);
+  font-size:12.5px;font-weight:800;letter-spacing:.3em;text-indent:.3em;color:var(--brass);white-space:nowrap;
+}
+.pan .balls{min-height:92px;align-content:flex-end}
+.zone.drop-hot{border-color:var(--emerald)!important;background:var(--emerald-soft)!important;box-shadow:0 0 0 4px var(--emerald-soft),0 18px 34px rgba(0,0,0,.3)}
+.zone.can-drop{border-color:rgba(53,196,141,.55)}
 
-        /* 天平托盘内球自动缩小的核心逻辑 */
-        .pan {
-            align-content: flex-start;
-        }
+/* ---------- balls ---------- */
+.balls{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.ball{
+  position:relative;flex:none;width:58px;height:58px;border-radius:50%;border:none;padding:0;
+  display:grid;place-items:center;font-size:18px;font-weight:780;color:var(--ball-ink);
+  font-variant-numeric:tabular-nums;touch-action:none;user-select:none;-webkit-user-select:none;
+  background:var(--ball-bg);box-shadow:var(--ball-shadow);
+  transition:transform .16s,box-shadow .16s,opacity .2s,filter .2s;
+}
+.ball::before{content:"";position:absolute;left:21%;top:12%;width:27%;height:17%;border-radius:50%;background:rgba(255,255,255,.9);filter:blur(2.5px);transform:rotate(-24deg);pointer-events:none}
+.ball::after{content:"";position:absolute;left:24%;right:24%;bottom:6%;height:12%;border-radius:50%;background:rgba(180,230,205,.35);filter:blur(3px);pointer-events:none}
+:root[data-theme="light"] .ball::after{background:rgba(255,255,255,.65)}
+.ball:hover{transform:translateY(-3px)}
+.ball:active{transform:scale(.96)}
+.pan .ball{width:45px;height:45px;font-size:15px}
+.ball.selected{
+  box-shadow:0 0 0 3px var(--brass),0 0 0 6px rgba(227,194,122,.28),0 16px 30px rgba(0,0,0,.45),0 0 26px rgba(227,194,122,.45),inset -6px -9px 16px rgba(0,0,0,.35);
+  transform:translateY(-5px) scale(1.06);
+}
+.ball.excluded{opacity:.4;filter:grayscale(.8)}
+.ball.culprit{box-shadow:0 0 0 3.5px #E4573D,0 0 30px rgba(228,87,61,.55),0 14px 28px rgba(0,0,0,.45);opacity:1;filter:none}
+.ball .mark{
+  position:absolute;top:-5px;right:-5px;width:22px;height:22px;border-radius:50%;z-index:2;
+  display:grid;place-items:center;font-size:11px;font-weight:900;pointer-events:none;
+  border:2px solid var(--bg);box-shadow:0 4px 10px rgba(0,0,0,.35);
+}
+.ball .mark.heavy{background:#F59E0B;color:#fff}
+.ball .mark.light{background:#3B82F6;color:#fff}
+.ball .mark.excl{background:var(--emerald-deep);color:#fff}
+.ball.drag-src{opacity:.32}
+.drag-ghost{
+  position:fixed;z-index:90;pointer-events:none;margin:0;
+  transform:translate(-50%,-58%) scale(1.14);
+  filter:drop-shadow(0 20px 26px rgba(0,0,0,.5));
+}
 
-        .pan .ball {
-            width: 32px !important;
-            height: 32px !important;
-            font-size: 12px !important;
-            margin: 1px !important;
-        }
+/* pool */
+.pool-card{margin-top:10px;padding:18px 2px 2px;border-top:1px solid var(--hairline);position:relative;z-index:2}
+.pool-head{display:flex;align-items:baseline;gap:11px;margin-bottom:14px}
+.pool-head h2{margin:0;font-size:13px;font-weight:800;letter-spacing:.22em;color:var(--brass)}
+.pool-head .cnt{font-size:13px;color:var(--faint);font-variant-numeric:tabular-nums}
+.pool{
+  min-height:82px;padding:14px;border-radius:20px;border:1.5px dashed var(--hairline);
+  background:var(--glass-strong);box-shadow:inset 0 1px 0 rgba(255,255,255,.14);
+  transition:border-color .18s,background .18s,box-shadow .18s;
+}
+.pool .balls{justify-content:flex-start}
+.pool-empty{color:var(--faint);font-size:13.5px;text-align:center;padding:16px 0;margin:0}
+.selected-bar{
+  display:none;margin-top:13px;align-items:center;gap:8px;flex-wrap:wrap;
+  padding:11px 13px;border-radius:16px;background:var(--emerald-soft);border:1px solid rgba(53,196,141,.35);
+  font-size:14px;font-weight:700;
+}
+.selected-bar.on{display:flex}
+.selected-bar button{
+  min-height:38px;padding:6px 16px;border-radius:999px;border:1px solid rgba(53,196,141,.5);
+  background:var(--glass-strong);font-weight:750;font-size:13.5px;color:var(--ink);
+}
 
-        .pool .ball {
-            width: 44px !important;
-            height: 44px !important;
-            font-size: 16px !important;
-        }
+/* actions */
+.action-bar{
+  margin-top:18px;display:flex;gap:10px;padding:10px;border-radius:999px;
+}
+.action-bar button{min-height:54px;border-radius:999px;font-weight:830;font-size:15.5px;transition:transform .14s,opacity .14s,box-shadow .14s}
+.action-bar button:hover{transform:translateY(-1px)}
+.action-bar button:active{transform:scale(.975)}
+.btn-ghost{flex:1;border:1px solid var(--hairline);background:var(--glass-strong);color:var(--ink)}
+.btn-weigh{
+  flex:1.55;border:none;color:#06231A;letter-spacing:.06em;
+  background:linear-gradient(180deg,#45D69E,var(--emerald) 52%,var(--emerald-deep));
+  box-shadow:0 14px 32px rgba(53,196,141,.42),inset 0 1px 0 rgba(255,255,255,.55);
+}
+:root[data-theme="light"] .btn-weigh{color:#fff}
+.btn-weigh:disabled{opacity:.42;box-shadow:none;cursor:not-allowed}
+.btn-submit{flex:1.2;border:1.5px solid var(--brass-deep);background:transparent;color:var(--brass);letter-spacing:.06em}
+.btn-submit:hover{box-shadow:0 10px 24px rgba(217,185,106,.25)}
 
-        .scale-beam-wrapper {
-            transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
-            transform-origin: center center;
-        }
+/* ---------- modal / toast ---------- */
+.overlay{
+  position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;
+  padding:18px;background:rgba(5,9,7,.58);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+}
+.overlay.on{display:flex}
+.modal{width:min(470px,100%);max-height:calc(100dvh - 60px);overflow:auto;padding:30px 28px 24px;text-align:center;animation:pop .3s cubic-bezier(.3,1.5,.45,1)}
+@keyframes pop{from{transform:scale(.92) translateY(12px);opacity:0}to{transform:none;opacity:1}}
+.modal h2{margin:0;font-size:25px;font-weight:850;letter-spacing:.02em}
+.modal .sub{margin:10px 0 0;color:var(--muted);font-size:14.5px;line-height:1.75}
+.modal .sub b{color:var(--ink)}
+.pick-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:22px 0 4px}
+.pick-grid .ball{width:100%;aspect-ratio:1;height:auto;min-height:46px}
+.pick-grid .ball.picked{box-shadow:0 0 0 3px var(--brass),0 0 0 6px rgba(227,194,122,.28),0 14px 28px rgba(0,0,0,.4),0 0 24px rgba(227,194,122,.4);transform:translateY(-3px)}
+.dir-seg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:17px}
+.dir-seg button{
+  min-height:54px;border-radius:16px;border:1.5px solid var(--hairline);
+  background:var(--glass-strong);font-size:16px;font-weight:830;color:var(--muted);
+}
+.dir-seg button[aria-pressed="true"].heavy{background:var(--amber-bg);color:var(--amber);border-color:rgba(245,158,11,.6)}
+.dir-seg button[aria-pressed="true"].light{background:var(--blue-bg);color:var(--blue);border-color:rgba(96,150,240,.55)}
+.modal-actions{display:flex;gap:10px;margin-top:23px}
+.modal-actions button{flex:1;min-height:52px;border-radius:999px;font-weight:830;font-size:15.5px;transition:transform .14s}
+.modal-actions button:active{transform:scale(.975)}
+.modal-actions .primary{border:none;color:#06231A;background:linear-gradient(180deg,#45D69E,var(--emerald) 52%,var(--emerald-deep));box-shadow:0 12px 28px rgba(53,196,141,.4),inset 0 1px 0 rgba(255,255,255,.5)}
+:root[data-theme="light"] .modal-actions .primary{color:#fff}
+.modal-actions .primary:disabled{opacity:.38;box-shadow:none;cursor:not-allowed}
+.modal-actions .ghost{border:1px solid var(--hairline);background:var(--glass-strong);color:var(--ink)}
+.result-emoji{
+  width:64px;height:64px;margin:0 auto 6px;border-radius:50%;display:grid;place-items:center;
+  font-size:30px;font-weight:900;color:#6B4A05;
+  background:radial-gradient(circle at 34% 28%,#FFF3D6,#E3C27A 52%,#A8843F 90%);
+  box-shadow:0 14px 30px rgba(217,169,63,.42),inset 0 -4px 8px rgba(107,74,5,.4);
+}
+.rating{
+  display:inline-grid;place-items:center;width:80px;height:80px;border-radius:50%;margin:16px auto 2px;
+  font-size:39px;font-weight:900;color:#6B4A05;
+  background:radial-gradient(circle at 32% 26%,#FFF3D6,#E3C27A 55%,#A8843F 92%);
+  box-shadow:0 16px 34px rgba(217,169,63,.45),inset 0 2px 4px rgba(255,255,255,.7),inset 0 -5px 10px rgba(107,74,5,.4);
+}
+.rating.lose{background:radial-gradient(circle at 32% 26%,#D8DED6,#8B968D 65%,#5C6B61);color:#F2F5F0;box-shadow:0 16px 34px rgba(0,0,0,.35)}
+.result-facts{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:19px}
+.result-facts .cell{padding:13px 6px;border-radius:15px;background:var(--glass-strong);border:1px solid var(--hairline)}
+.result-facts .v{font-size:15.5px;font-weight:830;font-variant-numeric:tabular-nums;white-space:nowrap}
+.result-facts .k{margin-top:3px;font-size:12px;color:var(--muted);letter-spacing:.06em}
+#confetti{position:fixed;inset:0;z-index:80;pointer-events:none;display:none}
+.toast{
+  position:fixed;left:50%;bottom:calc(100px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  transform:translate(-50%,14px);z-index:85;max-width:min(92vw,450px);
+  padding:13px 22px;border-radius:999px;text-align:center;
+  background:rgba(16,24,20,.94);color:#F2F5F0;font-size:14px;font-weight:680;line-height:1.55;
+  border:1px solid rgba(217,185,106,.45);
+  opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;
+  box-shadow:0 16px 36px rgba(0,0,0,.45);
+}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
-        .pan-container {
-            transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
-        .drag-over {
-            border: 2px dashed #116c4c !important;
-        }
-
-        .modal {
-            display: none;
-        }
-
-        .modal.active {
-            display: flex;
-        }
-    </style>
+/* ---------- responsive ---------- */
+@media (max-width:880px){
+  .layout{grid-template-columns:1fr}
+  .side{order:2}
+  .wrap{padding:14px 12px calc(122px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .stage-card{padding:16px 13px 17px}
+  .scale-stage{height:292px}
+  .pan-wrap{width:156px;margin-left:-78px}
+  .pan-wrap.right{margin-right:-78px}
+  .beam{left:24%;right:24%}
+  .base{width:128px}
+  .base::before{width:76px}
+  .base::after{width:170px}
+  .pillar{height:196px}
+  #modePill{display:none}
+  .pill{padding:6px 11px;font-size:13px;min-height:40px;gap:6px}
+  .dot{width:9px;height:9px}
+  .dots{gap:4px}
+  .icon-btn{width:39px;height:39px}
+  .topbar{gap:7px}
+  .result-banner{font-size:14.5px;min-height:46px}
+  .pan{min-height:116px;padding:9px 7px 26px;margin-top:84px}
+  .pan::before,.pan::after{top:-82px;height:86px}
+  .pan .balls{min-height:80px}
+  .pan .ball{width:35px;height:35px;font-size:13px}
+  .balls{gap:8px}
+  .ball{width:50px;height:50px;font-size:16px}
+  .pool .balls{justify-content:center}
+  .action-bar{
+    position:fixed;left:12px;right:12px;z-index:60;margin:0;
+    bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  }
+  .action-bar button{font-size:14.5px;min-height:54px;padding:0 6px}
+  .start-card{padding:32px 21px 26px}
+  h1{font-size:42px}
+  .hero-ball{width:45px;height:45px;font-size:14.5px}
+  .hero-balls{gap:8px;max-width:340px}
+  .toolbar .hint{display:none}
+  .pick-grid{gap:7px}
+  .eyebrow{letter-spacing:.3em;text-indent:.3em}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001s!important;animation-delay:0s!important;transition-duration:.001s!important}
+  #timerPill.danger{animation:none}
+}
+</style>
 </head>
+<body>
+<div class="wrap">
 
-<body class="bg-background font-body text-on-surface selection:bg-primary-container relative">
-
-    <!-- Decorative Aesthetic Background Element -->
-    <div
-        class="fixed top-[-10%] right-[-10%] w-[50%] h-[50%] bg-primary/5 rounded-full blur-[120px] pointer-events-none -z-10">
+  <!-- ===== 开始界面 ===== -->
+  <section id="startScreen" aria-label="开始界面">
+    <div class="start-watermark" aria-hidden="true">12</div>
+    <div class="glass start-card">
+      <button class="theme-btn" id="themeBtnStart" type="button" aria-label="切换深色模式">◐</button>
+      <svg class="scale-mark" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="32" cy="9" r="3.6"/><path d="M32 13v34"/><path d="M10 16h44"/>
+        <path d="M10 16 4 30M10 16l6 14M3 30a7 5.5 0 0 0 14 0Z"/>
+        <path d="M54 16l-6 14M54 16l6 14M47 30a7 5.5 0 0 0 14 0Z"/>
+        <path d="M20 54h24M25 47h14"/>
+      </svg>
+      <p class="eyebrow">BALANCE · LOGIC LAB</p>
+      <h1>12球疑云</h1>
+      <p class="tagline">清北智商分界线，能做出来的都是学霸</p>
+      <div class="hero-balls" id="heroBalls" aria-hidden="true"></div>
+      <div class="rules">
+        <p><span class="n">1</span>12 个小球外表一模一样，其中 <b>1 个是次品</b>，重量与其它 11 个不同，可能偏重，也可能偏轻。</p>
+        <p><span class="n">2</span>经典模式只有 <b>3 次称重</b>、<b>10 分钟</b>。3 次结果正好有 27 种组合——每一次都不能浪费。</p>
+        <p><span class="n">3</span>找出次品球，并说出它是<b>偏重还是偏轻</b>，才算过关。</p>
+      </div>
+      <div class="mode-row" role="radiogroup" aria-label="选择模式">
+        <button class="mode-card" id="modeClassic" type="button" role="radio" aria-checked="true">
+          <span class="mt"><span class="mode-dot"></span>经典模式</span>
+          <span class="md">3 次称重 · 10 分钟倒计时<br>真正的智商分界线</span>
+        </button>
+        <button class="mode-card" id="modePractice" type="button" role="radio" aria-checked="false">
+          <span class="mt"><span class="mode-dot"></span>练习模式</span>
+          <span class="md">不限次数 · 不限时<br>先把推理套路摸熟</span>
+        </button>
+      </div>
+      <button class="start-btn" id="startBtn" type="button">开启挑战</button>
+      <p class="stats-line" id="startStats" hidden></p>
     </div>
-    <div
-        class="fixed bottom-[-10%] left-[-10%] w-[50%] h-[50%] bg-secondary/5 rounded-full blur-[120px] pointer-events-none -z-10">
+  </section>
+
+  <!-- ===== 游戏界面 ===== -->
+  <main id="gameScreen" aria-label="游戏界面">
+    <div class="topbar">
+      <span class="pill" id="modePill">经典模式</span>
+      <span class="pill" id="weighPill"><span class="lbl">称重</span><span class="dots" id="weighDots" aria-hidden="true"></span><span id="weighText">还剩 3 次</span></span>
+      <span class="pill" id="timerPill"><span class="lbl" id="timerLbl">剩余</span><span id="timerText">10:00</span></span>
+      <span class="spacer"></span>
+      <button class="icon-btn" id="themeBtn" type="button" aria-label="切换深色模式">◐</button>
+      <button class="icon-btn" id="restartBtn" type="button" aria-label="重新开一局" title="重新开一局">↻</button>
     </div>
 
-    <!-- 首页规则与开始游戏界面 -->
-    <div id="startScreen"
-        class="absolute inset-0 z-[100] flex flex-col items-center justify-center bg-background px-6 backdrop-blur-md">
-        <div
-            class="glass-effect p-8 rounded-[2rem] shadow-2xl shadow-primary/10 max-w-sm w-full border border-white flex flex-col items-center">
-            <span class="material-symbols-outlined text-[64px] text-primary mb-4">balance</span>
-            <h1 class="text-3xl font-bold font-headline text-emerald-900 mb-2">12球疑云</h1>
-            <h2 class="text-sm font-semibold text-secondary mb-6 tracking-widest uppercase">清北智商分界线，能做出来的都是学霸
-            </h2>
-
-                <div
-                    class="bg-surface-container-lowest/80 p-5 rounded-2xl mb-8 flex flex-col gap-3 text-[15px] leading-relaxed text-on-surface-variant shadow-inner">
-                    <p>🌍 <strong>规则说明：</strong></p>
-                    <p>这里有12个外表一模一样的小球，但其中有 <strong>1个是次品</strong>，它的重量与其它11个标准球不同（可能偏重，也可能偏轻）。</p>
-                    <p>⚖️ <strong>你的任务：</strong></p>
-                    <p>你只有 <strong>3次</strong> 使用天平称重的机会。请在10分钟内，找出这个躲藏的次品球，并说出它是偏重还是偏轻！</p>
-                </div>
-
-                <button onclick="startGame()"
-                    class="w-full py-4 rounded-full bg-gradient-to-br from-primary to-primary-dim text-on-primary font-bold shadow-lg shadow-primary/30 flex items-center justify-center gap-2 active:scale-[0.98] transition-transform text-lg">
-                    <span class="material-symbols-outlined">play_arrow</span>
-                    开启挑战
-                </button>
-        </div>
-    </div>
-
-    <!-- 称重 Toast 结果提示组件 (Fixed/Absolute Overlay) -->
-    <div id="toastContainer"
-        class="fixed top-20 left-1/2 -translate-x-1/2 z-[100] transition-all duration-300 ease-out transform -translate-y-4 opacity-0 pointer-events-none">
-        <div id="weighResultText" class="px-6 py-3 rounded-full font-bold shadow-2xl ring-1 text-lg">
-            平 衡
-        </div>
-    </div>
-
-    <!-- 游戏主界面 (初始隐藏) -->
-    <div id="gameUI" class="hidden">
-        <!-- Header Removed -->
-
-        <main class="pt-8 pb-32 px-4 max-w-md mx-auto min-h-screen flex flex-col gap-6">
-
-            <!-- Stats Section -->
-            <section class="flex flex-col items-center gap-4">
-                <div class="flex items-center gap-2">
-                    <!-- 重开 按钮 (左侧文字) -->
-                    <button onclick="initGame()"
-                        class="flex items-center justify-center px-4 py-2.5 rounded-full bg-surface-container-highest shadow-sm hover:bg-surface-dim transition-colors active:scale-95 text-on-surface-variant border border-outline-variant/20 font-bold text-sm tracking-widest">
-                        重 开
-                    </button>
-                    <!-- 计分与时间板 -->
-                    <div
-                        class="glass-effect px-5 py-2.5 rounded-full flex items-center gap-4 shadow-sm ring-1 ring-white/50 border border-outline-variant/20">
-                        <div class="flex items-center gap-2">
-                            <!-- 移除了刷新小图标，保留纯文本字样 -->
-                            <span class="text-sm font-semibold tracking-tight font-headline"><span id="attempts">3</span>/3
-                                次 称重</span>
-                        </div>
-                        <div class="h-4 w-[1px] bg-outline-variant/30"></div>
-                        <div class="flex items-center gap-2">
-                            <span class="material-symbols-outlined text-secondary scale-90" data-icon="timer">timer</span>
-                            <span class="text-sm font-bold tracking-wider font-headline" id="timer">10:00</span>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Mechanical Balance Scale Visualization -->
-            <section class="relative flex flex-col items-center py-4">
-                <div class="w-full h-48 relative flex items-center justify-center">
-
-                    <!-- Scale Base -->
-                    <div class="absolute bottom-0 w-32 h-4 bg-surface-dim rounded-full shadow-inner z-0"></div>
-                    <div
-                        class="absolute bottom-4 w-4 h-36 bg-gradient-to-t from-surface-dim to-surface-container rounded-t-full z-0">
-                    </div>
-
-                    <!-- Scale Arm & Pans (Dynamic Wrapper) -->
-                    <div class="scale-beam-wrapper absolute top-12 w-[85%] h-2 bg-gradient-to-r from-surface-variant via-surface-dim to-surface-variant rounded-full flex justify-between items-start z-10"
-                        id="beam">
-
-                        <!-- Pivot connectors -->
-                        <div
-                            class="absolute -left-1 -top-1 w-4 h-4 bg-primary rounded-full shadow-sm ring-4 ring-background">
-                        </div>
-                        <div
-                            class="absolute -right-1 -top-1 w-4 h-4 bg-primary rounded-full shadow-sm ring-4 ring-background">
-                        </div>
-
-                        <!-- Pan Containers -->
-                        <div class="absolute w-full top-2 flex justify-between">
-
-                            <!-- Left Pan Container -->
-                            <div class="flex flex-col items-center pan-container left -translate-x-14 translate-y-2 -mt-2"
-                                id="panLeftContainer">
-                                <div class="w-[2px] h-14 bg-outline-variant/50"></div>
-                                <div class="pan w-[130px] min-h-[96px] rounded-[3rem] glass-effect ring-1 ring-white shadow-xl flex flex-wrap content-start justify-center p-3 gap-1 relative border-2 border-transparent"
-                                    id="leftPan">
-                                    <span
-                                        class="absolute top-[50%] left-[50%] -translate-x-[50%] -translate-y-[50%] text-outline-variant/30 text-[10px] font-bold uppercase tracking-widest pointer-events-none">左托盘</span>
-                                </div>
-                            </div>
-
-                            <!-- Right Pan Container -->
-                            <div class="flex flex-col items-center pan-container right translate-x-14 translate-y-2 -mt-2"
-                                id="panRightContainer">
-                                <div class="w-[2px] h-14 bg-outline-variant/50"></div>
-                                <div class="pan w-[130px] min-h-[96px] rounded-[3rem] glass-effect ring-1 ring-white shadow-xl flex flex-wrap content-start justify-center p-3 gap-1 relative border-2 border-transparent"
-                                    id="rightPan">
-                                    <span
-                                        class="absolute top-[50%] left-[50%] -translate-x-[50%] -translate-y-[50%] text-outline-variant/30 text-[10px] font-bold uppercase tracking-widest pointer-events-none">右托盘</span>
-                                </div>
-                            </div>
-
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Ball Tray Container -->
-            <section class="bg-surface-container rounded-[2rem] p-5 shadow-inner ring-1 ring-black/5 mt-4">
-                <h2 class="text-[11px] font-bold tracking-[0.1em] text-on-surface-variant mb-4 text-center">👇 待选球区
-                    (长按拖拽至天平) 👇</h2>
-                <div class="pool grid grid-cols-4 gap-y-4 gap-x-2 place-items-center min-h-[50px] border-2 border-transparent rounded-xl transition-all duration-300"
-                    id="ballPool">
-                    <!-- Balls generated by JS -->
-                </div>
-            </section>
-
-            <!-- Minimal History Log -->
-            <section class="bg-surface-container-lowest/50 rounded-2xl p-4 shadow-sm text-center">
-                <div class="text-[11px] font-bold text-on-surface-variant mb-2">📝 称重记录本</div>
-                <div id="historyLog"
-                    class="max-h-24 overflow-y-auto space-y-1 text-sm text-surface-dim font-medium flex flex-col items-center">
-                    <span class="text-outline-variant">暂无记录。</span>
-                </div>
-            </section>
-
-        </main>
-
-        <!-- Floating Action Area -->
-        <div
-            class="fixed bottom-0 left-0 w-full px-5 py-4 pb-6 bg-gradient-to-t from-background via-background/90 to-transparent z-40 flex gap-3">
-            <button id="btnWeigh" onclick="weigh()"
-                class="flex-1 py-3.5 rounded-full bg-gradient-to-br from-primary to-primary-dim text-on-primary font-bold shadow-lg shadow-primary/30 flex items-center justify-center gap-2 active:scale-[0.98] transition-transform text-base tracking-wide">
-                <span class="material-symbols-outlined scale-90" data-icon="balance">balance</span>
-                开始称重
-            </button>
-            <button id="btnSubmit" onclick="openGuessModal()"
-                class="flex-1 py-3.5 rounded-full bg-secondary-container text-on-secondary-container font-bold text-base tracking-widest active:scale-[0.98] transition-all hover:bg-[#ffc9ad] shadow-sm flex items-center justify-center">
-                提交答案
-            </button>
-        </div>
-
-        <!-- Fullscreen Guessing Modal -->
-        <div class="modal fixed inset-0 z-50 bg-inverse-surface/40 backdrop-blur-sm flex-col items-center justify-center px-6"
-            id="guessModal">
-            <div
-                class="bg-surface-container-lowest w-full max-w-sm rounded-[2rem] p-8 shadow-2xl shadow-black/20 flex flex-col gap-6 transform transition-all items-center">
-                <div class="w-12 h-1 bg-surface-dim rounded-full mb-2"></div>
-                <h2 class="text-2xl font-headline font-bold text-on-surface text-center">揭晓真相！</h2>
-
-                <div class="w-full flex flex-col gap-2">
-                    <label class="text-xs font-bold text-outline tracking-wider">哪个是次品球？</label>
-                    <select id="guessBall"
-                        class="w-full bg-surface-container border-none rounded-xl py-3 px-4 font-bold text-on-surface focus:ring-2 focus:ring-primary shadow-inner">
-                        <!-- JS Options -->
-                    </select>
-                </div>
-
-                <div class="w-full flex flex-col gap-2">
-                    <label class="text-xs font-bold text-outline tracking-wider">它是偏重还是偏轻？</label>
-                    <select id="guessWeight"
-                        class="w-full bg-surface-container border-none rounded-xl py-3 px-4 font-bold text-on-surface focus:ring-2 focus:ring-primary shadow-inner">
-                        <option value="heavy">偏重 (Heavier)</option>
-                        <option value="light">偏轻 (Lighter)</option>
-                    </select>
-                </div>
-
-                <div class="flex w-full gap-3 mt-4">
-                    <button onclick="closeGuessModal()"
-                        class="flex-1 py-3 rounded-full bg-surface-container-highest text-on-surface-variant font-bold">取消</button>
-                    <button onclick="checkWin()"
-                        class="flex-1 py-3 rounded-full bg-primary-container text-on-primary-container font-bold">确认</button>
-                </div>
+    <div class="layout">
+      <div>
+        <div class="glass stage-card">
+          <div class="toolbar">
+            <div class="seg" role="group" aria-label="操作模式">
+              <button id="segMove" type="button" aria-pressed="true">移动</button>
+              <button id="segMark" type="button" aria-pressed="false">标记</button>
             </div>
+            <span class="hint" id="toolbarHint">拖拽小球，或点选小球再点托盘 · 右键小球可标记</span>
+          </div>
+          <div class="result-banner" id="resultBanner">把小球放上天平，想好再称——每一次都很贵</div>
+
+          <div class="scale-stage" id="scaleStage">
+            <div class="pillar" aria-hidden="true"></div>
+            <div class="base" aria-hidden="true"></div>
+            <div class="beam" id="beam">
+              <div class="pan-wrap left">
+                <div class="pan zone" id="panLeft" data-zone="left" tabindex="0" role="button" aria-label="左盘，点按把选中的球放进来">
+                  <span class="pan-label">左 盘</span>
+                  <div class="balls" id="ballsLeft"></div>
+                  <div class="tray" aria-hidden="true"></div>
+                </div>
+              </div>
+              <div class="pan-wrap right">
+                <div class="pan zone" id="panRight" data-zone="right" tabindex="0" role="button" aria-label="右盘，点按把选中的球放进来">
+                  <span class="pan-label">右 盘</span>
+                  <div class="balls" id="ballsRight"></div>
+                  <div class="tray" aria-hidden="true"></div>
+                </div>
+              </div>
+            </div>
+            <div class="pivot" aria-hidden="true"></div>
+          </div>
+
+          <div class="pool-card">
+            <div class="pool-head"><h2>待选区</h2><span class="cnt" id="poolCnt"></span></div>
+            <div class="pool zone" id="poolZone" data-zone="pool" tabindex="0" role="button" aria-label="待选区，点按把选中的球放回来">
+              <div class="balls" id="ballsPool"></div>
+              <p class="pool-empty" id="poolEmpty" hidden>12 个球都在天平上了</p>
+            </div>
+            <div class="selected-bar" id="selectedBar">
+              <span id="selectedText"></span>
+              <button type="button" data-move-to="left">移到左盘</button>
+              <button type="button" data-move-to="right">移到右盘</button>
+              <button type="button" data-move-to="pool">移回待选区</button>
+            </div>
+          </div>
         </div>
-    </div> <!-- end gameUI -->
-
-    <!-- Core Game Logic -->
-    <script>
-        let attemptsLeft = 3;
-        let defectiveBallNum = 0;
-        let isHeavy = true;
-        let isGameOver = false;
-
-        let timeLeft = 600;
-        let timerInterval = null;
-        let gameStarted = false;
-
-        function startGame() {
-            document.getElementById('startScreen').classList.add('hidden');
-            document.getElementById('gameUI').classList.remove('hidden');
-            if (!gameStarted) {
-                initGame();
-                gameStarted = true;
-            }
-        }
-
-        function initGame() {
-            attemptsLeft = 3;
-            isGameOver = false;
-            document.getElementById('attempts').innerText = attemptsLeft;
-
-            // UI Resets
-            hideToast();
-            document.getElementById('historyLog').innerHTML = '<span class="text-outline-variant">暂无记录。</span>';
-
-            const btnWeigh = document.getElementById('btnWeigh');
-            btnWeigh.disabled = false;
-            btnWeigh.className = "flex-1 py-3.5 rounded-full bg-gradient-to-br from-primary to-primary-dim text-on-primary font-bold shadow-lg shadow-primary/30 flex items-center justify-center gap-2 active:scale-[0.98] transition-transform text-base tracking-wide";
-
-            // Random Logic
-            defectiveBallNum = Math.floor(Math.random() * 12) + 1;
-            isHeavy = Math.random() > 0.5;
-
-            const pool = document.getElementById('ballPool');
-            const leftPan = document.getElementById('leftPan');
-            const rightPan = document.getElementById('rightPan');
-
-            const leftSpan = '<span class="absolute top-[50%] left-[50%] -translate-x-[50%] -translate-y-[50%] text-outline-variant/40 text-[11px] font-bold tracking-widest pointer-events-none">左托盘</span>';
-            const rightSpan = '<span class="absolute top-[50%] left-[50%] -translate-x-[50%] -translate-y-[50%] text-outline-variant/40 text-[11px] font-bold tracking-widest pointer-events-none">右托盘</span>';
-
-            pool.innerHTML = '';
-            leftPan.innerHTML = leftSpan;
-            rightPan.innerHTML = rightSpan;
-            resetScaleAnimation();
-
-            // Generate 12 balls
-            for (let i = 1; i <= 12; i++) {
-                const ball = document.createElement('div');
-                ball.className = 'ball rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-bold font-headline sphere-shadow cursor-pointer active:scale-95 transition-all z-20';
-
-                // Allow desktop drag as fallback
-                ball.draggable = true;
-                ball.ondragstart = drag;
-
-                ball.innerText = i;
-                ball.id = 'ball_' + i;
-
-                ball.addEventListener('touchstart', onTouchStart, { passive: false });
-                pool.appendChild(ball);
-            }
-
-            const guessBallSelect = document.getElementById('guessBall');
-            guessBallSelect.innerHTML = '';
-            for (let i = 1; i <= 12; i++) {
-                guessBallSelect.innerHTML += `<option value="${i}">${i} 号球</option>`;
-            }
-
-            clearInterval(timerInterval);
-            timeLeft = 600;
-            updateTimerDisplay();
-            timerInterval = setInterval(timerTick, 1000);
-        }
-
-        function timerTick() {
-            if (isGameOver) return;
-            timeLeft--;
-            updateTimerDisplay();
-
-            if (timeLeft <= 0) {
-                clearInterval(timerInterval);
-                alert("⏰ 10分钟时间到！强制提交答案！");
-                openGuessModal();
-            }
-        }
-
-        function updateTimerDisplay() {
-            const timerEl = document.getElementById('timer');
-            const minutes = Math.floor(timeLeft / 60);
-            const seconds = timeLeft % 60;
-            timerEl.innerText = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
-            if (timeLeft <= 60) timerEl.classList.add('text-error');
-            else timerEl.classList.remove('text-error');
-        }
-
-        /* ------------------------------------------------------------------------
-                                PC HTML Drag & Drop Logic (Fallback)
-           ------------------------------------------------------------------------ */
-        function allowDrop(ev) {
-            ev.preventDefault();
-            let dropZone = ev.currentTarget;
-            if (dropZone && !dropZone.classList.contains('drag-over')) {
-                dropZone.classList.add('drag-over');
-            }
-        }
-
-        function drag(ev) {
-            if (isGameOver) {
-                ev.preventDefault();
-                return;
-            }
-            ev.dataTransfer.setData("text", ev.target.id);
-            hideToast();
-        }
-
-        function drop(ev) {
-            ev.preventDefault();
-            document.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
-            if (isGameOver) return;
-
-            const data = ev.dataTransfer.getData("text");
-            const ball = document.getElementById(data);
-            if (!ball) return;
-
-            let target = ev.target;
-            while (target && !target.classList.contains('pool') && !target.classList.contains('pan')) {
-                target = target.parentElement;
-            }
-
-            if (target && target !== ball.parentElement) {
-                target.appendChild(ball);
-                resetScaleAnimation();
-            }
-        }
-
-        document.getElementById('leftPan').addEventListener('drop', drop);
-        document.getElementById('leftPan').addEventListener('dragover', allowDrop);
-        document.getElementById('leftPan').addEventListener('dragleave', (e) => e.target.classList.remove('drag-over'));
-
-        document.getElementById('rightPan').addEventListener('drop', drop);
-        document.getElementById('rightPan').addEventListener('dragover', allowDrop);
-        document.getElementById('rightPan').addEventListener('dragleave', (e) => e.target.classList.remove('drag-over'));
-
-        document.getElementById('ballPool').addEventListener('drop', drop);
-        document.getElementById('ballPool').addEventListener('dragover', allowDrop);
-        document.getElementById('ballPool').addEventListener('dragleave', (e) => e.target.classList.remove('drag-over'));
-
-        /* ------------------------------------------------------------------------
-                                Touch Drag & Drop Logic 
-           ------------------------------------------------------------------------ */
-        let touchDraggedBall = null;
-        let touchOffsetX = 0;
-        let touchOffsetY = 0;
-
-        function onTouchStart(e) {
-            if (isGameOver) return;
-            e.preventDefault();
-            touchDraggedBall = e.target;
-
-            const touch = e.touches[0];
-            const rect = touchDraggedBall.getBoundingClientRect();
-
-            const clone = touchDraggedBall.cloneNode(true);
-            clone.id = 'dragClone';
-            clone.style.position = 'fixed';
-            clone.style.left = rect.left + 'px';
-            clone.style.top = rect.top + 'px';
-            clone.style.width = touchDraggedBall.parentElement.classList.contains('pan') ? '32px' : rect.width + 'px';
-            clone.style.height = touchDraggedBall.parentElement.classList.contains('pan') ? '32px' : rect.height + 'px';
-            clone.style.margin = '0';
-            clone.style.zIndex = '9999';
-            clone.style.pointerEvents = 'none';
-            clone.style.opacity = '0.9';
-            clone.style.transform = 'scale(1.2)';
-            document.body.appendChild(clone);
-
-            touchDraggedBall.style.opacity = '0.1';
-
-            touchOffsetX = touch.clientX - rect.left;
-            touchOffsetY = touch.clientY - rect.top;
-
-            hideToast();
-
-            document.addEventListener('touchmove', onTouchMove, { passive: false });
-            document.addEventListener('touchend', onTouchEnd, { once: true });
-        }
-
-        function onTouchMove(e) {
-            if (!touchDraggedBall) return;
-            e.preventDefault();
-            const touch = e.touches[0];
-            const clone = document.getElementById('dragClone');
-            if (clone) {
-                clone.style.left = (touch.clientX - touchOffsetX) + 'px';
-                clone.style.top = (touch.clientY - touchOffsetY) + 'px';
-            }
-
-            const target = document.elementFromPoint(touch.clientX, touch.clientY);
-            document.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
-            if (target) {
-                let dropZone = target.closest('.pan, .pool');
-                if (dropZone) dropZone.classList.add('drag-over');
-            }
-        }
-
-        function onTouchEnd(e) {
-            if (!touchDraggedBall) return;
-
-            const clone = document.getElementById('dragClone');
-            if (clone) clone.remove();
-
-            touchDraggedBall.style.opacity = '1';
-
-            const touch = e.changedTouches[0];
-            const target = document.elementFromPoint(touch.clientX, touch.clientY);
-            document.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
-
-            if (target) {
-                let dropZone = target.closest('.pan, .pool');
-                if (dropZone && dropZone !== touchDraggedBall.parentElement) {
-                    dropZone.appendChild(touchDraggedBall);
-                    resetScaleAnimation();
-                }
-            }
-
-            touchDraggedBall = null;
-            document.removeEventListener('touchmove', onTouchMove);
-        }
-
-        /* ------------------------------------------------------------------------
-                                Game Core Mechanics
-           ------------------------------------------------------------------------ */
-        function resetScaleBalls() {
-            if (isGameOver) return;
-            const pool = document.getElementById('ballPool');
-            const leftPan = Array.from(document.getElementById('leftPan').children).filter(el => el.classList.contains('ball'));
-            const rightPan = Array.from(document.getElementById('rightPan').children).filter(el => el.classList.contains('ball'));
-
-            leftPan.forEach(ball => pool.appendChild(ball));
-            rightPan.forEach(ball => pool.appendChild(ball));
-
-            resetScaleAnimation();
-            hideToast();
-        }
-
-        function resetScaleAnimation() {
-            const beam = document.getElementById('beam');
-            const panLeft = document.getElementById('panLeftContainer');
-            const panRight = document.getElementById('panRightContainer');
-            beam.style.transform = `rotate(0deg)`;
-            panLeft.style.transform = `rotate(0deg) translateY(0px)`;
-            panRight.style.transform = `rotate(0deg) translateY(0px)`;
-        }
-
-        function showToast(text, typeClass) {
-            const toastContainer = document.getElementById('toastContainer');
-            const resultText = document.getElementById('weighResultText');
-            
-            resultText.innerText = text;
-            resultText.className = `px-6 py-3 rounded-full font-bold shadow-2xl ring-1 ring-white/60 text-lg ${typeClass}`;
-            
-            toastContainer.style.opacity = '1';
-            toastContainer.style.transform = 'translate(-50%, 0)';
-            
-            if (window.toastTimeout) clearTimeout(window.toastTimeout);
-            window.toastTimeout = setTimeout(() => {
-                hideToast();
-            }, 3000);
-        }
-
-        function hideToast() {
-            const toastContainer = document.getElementById('toastContainer');
-            toastContainer.style.opacity = '0';
-            toastContainer.style.transform = 'translate(-50%, -1rem)';
-        }
-
-        function weigh() {
-            if (isGameOver) return;
-            if (attemptsLeft <= 0) return alert("称重次数已用完！请直接点击“提交答案”。");
-
-            const leftBalls = Array.from(document.getElementById('leftPan').children).filter(el => el.classList.contains('ball'));
-            const rightBalls = Array.from(document.getElementById('rightPan').children).filter(el => el.classList.contains('ball'));
-
-            if (leftBalls.length === 0 && rightBalls.length === 0) {
-                return alert("天平上还没有放小球哦！");
-            }
-
-            const getNums = (balls) => balls.map(b => b.innerText).sort((a, b) => a - b).join(',');
-            const leftStr = leftBalls.length ? `[${getNums(leftBalls)}]` : '[空]';
-            const rightStr = rightBalls.length ? `[${getNums(rightBalls)}]` : '[空]';
-
-            attemptsLeft--;
-            document.getElementById('attempts').innerText = attemptsLeft;
-
-            let leftWeight = 0;
-            let rightWeight = 0;
-            const standardWeight = 10;
-            const badWeight = isHeavy ? 11 : 9;
-
-            leftBalls.forEach(ball => {
-                let num = parseInt(ball.innerText);
-                leftWeight += (num === defectiveBallNum) ? badWeight : standardWeight;
-            });
-            rightBalls.forEach(ball => {
-                let num = parseInt(ball.innerText);
-                rightWeight += (num === defectiveBallNum) ? badWeight : standardWeight;
-            });
-
-            let visualLeftW = leftWeight;
-            let visualRightW = rightWeight;
-            if (leftBalls.length > rightBalls.length) visualLeftW += 100;
-            if (rightBalls.length > leftBalls.length) visualRightW += 100;
-
-            const beam = document.getElementById('beam');
-            const panLeft = document.getElementById('panLeftContainer');
-            const panRight = document.getElementById('panRightContainer');
-
-            let angle = 0;
-            let resultSymbol = '=';
-
-            if (visualLeftW > visualRightW) {
-                angle = -12;
-                resultSymbol = '>';
-                showToast('左 侧 偏 重', 'bg-error-container text-on-error-container');
-            } else if (visualRightW > visualLeftW) {
-                angle = 12;
-                resultSymbol = '<';
-                showToast('右 侧 偏 重', 'bg-secondary-container text-on-secondary-container');
-            } else {
-                resultSymbol = '=';
-                showToast('天 平 平 衡', 'bg-surface-container-highest text-on-surface');
-            }
-
-            beam.style.transform = `rotate(${angle}deg)`;
-            panLeft.style.transform = `rotate(${-angle}deg) translateY(${angle * 2.5}px)`;
-            panRight.style.transform = `rotate(${-angle}deg) translateY(${-angle * 2.5}px)`;
-
-            addHistoryRecord(3 - attemptsLeft, leftStr, resultSymbol, rightStr);
-
-            if (attemptsLeft === 0) {
-                const btnWeigh = document.getElementById('btnWeigh');
-                btnWeigh.disabled = true;
-                btnWeigh.className = "flex-1 py-3.5 rounded-full bg-surface-dim text-outline font-bold shadow-none flex items-center justify-center gap-2 text-base";
-            }
-        }
-
-        function addHistoryRecord(attempt, leftStr, symbol, rightStr) {
-            const logContainer = document.getElementById('historyLog');
-            if (attempt === 1) logContainer.innerHTML = '';
-            const div = document.createElement('div');
-            div.className = "w-full bg-background rounded-lg py-1.5 px-3 text-[#116c4c] font-bold shadow-inner tracking-wider";
-            div.innerText = `第${attempt}次: ${leftStr} ${symbol} ${rightStr}`;
-            logContainer.appendChild(div);
-        }
-
-        /* ------------------------------------------------------------------------
-                                Modals & Wins
-           ------------------------------------------------------------------------ */
-        function openGuessModal() {
-            document.getElementById('guessModal').classList.add('active');
-        }
-
-        function closeGuessModal() {
-            document.getElementById('guessModal').classList.remove('active');
-        }
-
-        function checkWin() {
-            if (isGameOver) return;
-            const guessedBall = parseInt(document.getElementById('guessBall').value);
-            const guessedWeight = document.getElementById('guessWeight').value;
-            const actualWeightStr = isHeavy ? 'heavy' : 'light';
-
-            clearInterval(timerInterval);
-            closeGuessModal();
-
-            if (guessedBall === defectiveBallNum && guessedWeight === actualWeightStr) {
-                alert(`✨ 恭喜你答对了！\n次品就是 ${defectiveBallNum}号球，且它偏${isHeavy ? '重' : '轻'}！`);
-            } else {
-                alert(`❌ 挑战失败...\n正确答案是：${defectiveBallNum}号球（偏${isHeavy ? '重' : '轻'}）。\n再接再厉吧！`);
-            }
-
-            isGameOver = true;
-            document.querySelectorAll('.ball').forEach(b => {
-                b.style.pointerEvents = 'none';
-                if (parseInt(b.innerText) === defectiveBallNum) {
-                    b.classList.remove('bg-primary-container', 'text-on-primary-container');
-                    b.classList.add('bg-error', 'text-on-error');
-                }
-            });
-        }
-    </script>
+
+        <div class="action-bar glass" role="group" aria-label="操作">
+          <button class="btn-ghost" id="clearBtn" type="button">清空天平</button>
+          <button class="btn-weigh" id="weighBtn" type="button">开始称重</button>
+          <button class="btn-submit" id="submitBtn" type="button">提交答案</button>
+        </div>
+      </div>
+
+      <aside class="side">
+        <div class="glass side-card">
+          <h2>称重记录</h2>
+          <p class="empty-note" id="historyEmpty">还没有称过。经典开局：左盘 1–4，右盘 5–8，剩下 9–12 先旁观。</p>
+          <ol class="history" id="historyList"></ol>
+        </div>
+        <div class="glass side-card">
+          <h2>推理标记</h2>
+          <div class="legend">
+            <div class="row"><span class="mini-badge heavy">重</span><span><b>疑重</b>——嫌疑方向是偏重</span></div>
+            <div class="row"><span class="mini-badge light">轻</span><span><b>疑轻</b>——嫌疑方向是偏轻</span></div>
+            <div class="row"><span class="mini-badge excl">✓</span><span><b>已排除</b>——确认是标准球，可当砝码用</span></div>
+            <div class="row"><span class="mini-badge" style="background:var(--glass-strong);box-shadow:inset 0 0 0 1.5px var(--hairline);color:var(--muted)">⇪</span><span>切到「标记」模式点小球循环切换，或直接<b>右键</b>小球</span></div>
+          </div>
+        </div>
+        <div class="glass side-card">
+          <h2>我的战绩</h2>
+          <div class="stat-grid">
+            <div><div class="v" id="statWins">0</div><div class="k">胜场</div></div>
+            <div><div class="v" id="statRate">—</div><div class="k">胜率</div></div>
+            <div><div class="v" id="statBest">—</div><div class="k">最快通关</div></div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+</div>
+
+<!-- 提交答案 -->
+<div class="overlay" id="submitOverlay">
+  <div class="glass modal" role="dialog" aria-modal="true" aria-labelledby="submitTitle">
+    <h2 id="submitTitle">提交答案</h2>
+    <p class="sub" id="submitSub">哪个是次品球？它偏重还是偏轻？</p>
+    <div class="pick-grid" id="pickGrid" role="group" aria-label="选择次品球编号"></div>
+    <div class="dir-seg" role="group" aria-label="选择偏重或偏轻">
+      <button type="button" class="heavy" id="dirHeavy" aria-pressed="false">偏重 ↑</button>
+      <button type="button" class="light" id="dirLight" aria-pressed="false">偏轻 ↓</button>
+    </div>
+    <div class="modal-actions">
+      <button class="ghost" id="submitCancel" type="button">再想想</button>
+      <button class="primary" id="submitConfirm" type="button" disabled>确认提交</button>
+    </div>
+  </div>
+</div>
+
+<!-- 结果 -->
+<div class="overlay" id="resultOverlay">
+  <div class="glass modal" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+    <div class="result-emoji" id="resultEmoji" aria-hidden="true">✓</div>
+    <h2 id="resultTitle">破案了</h2>
+    <p class="sub" id="resultSub"></p>
+    <div class="rating" id="resultRating">S</div>
+    <div class="result-facts">
+      <div class="cell"><div class="v" id="factAnswer">—</div><div class="k">正确答案</div></div>
+      <div class="cell"><div class="v" id="factTime">—</div><div class="k">用时</div></div>
+      <div class="cell"><div class="v" id="factWeigh">—</div><div class="k">称重次数</div></div>
+    </div>
+    <div class="modal-actions">
+      <button class="ghost" id="copyBtn" type="button">复制战绩</button>
+      <button class="primary" id="againBtn" type="button">再来一局</button>
+    </div>
+    <div class="modal-actions" style="margin-top:10px">
+      <button class="ghost" id="backBtn" type="button">回到开始界面</button>
+    </div>
+  </div>
+</div>
+
+<!-- 通用确认 -->
+<div class="overlay" id="confirmOverlay">
+  <div class="glass modal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <h2 id="confirmTitle">确定吗？</h2>
+    <p class="sub" id="confirmSub"></p>
+    <div class="modal-actions">
+      <button class="ghost" id="confirmCancel" type="button">取消</button>
+      <button class="primary" id="confirmOk" type="button">确定</button>
+    </div>
+  </div>
+</div>
+
+<canvas id="confetti" aria-hidden="true"></canvas>
+<div class="toast" id="toast" role="status"></div>
+<div class="sr-only" id="live" aria-live="polite"></div>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- 战绩持久化（导出到 GitHub Pages 后同样可用） ---------- */
+var STATS_KEY="iq-game-stats-v1", memStats=null;
+function loadStats(){
+  try{var s=JSON.parse(localStorage.getItem(STATS_KEY));if(s&&typeof s.played==="number")return s;}catch(e){}
+  return memStats||{played:0,wins:0,best:null};
+}
+function saveStats(s){
+  memStats=s;
+  try{localStorage.setItem(STATS_KEY,JSON.stringify(s));}catch(e){}
+}
+function fmtTime(sec){
+  sec=Math.max(0,Math.round(sec));
+  var m=Math.floor(sec/60),s=sec%60;
+  return m+":"+(s<10?"0":"")+s;
+}
+function renderStats(){
+  var s=loadStats();
+  $("statWins").textContent=s.wins;
+  $("statRate").textContent=s.played?Math.round(s.wins/s.played*100)+"%":"—";
+  $("statBest").textContent=s.best==null?"—":fmtTime(s.best);
+  var el=$("startStats");
+  if(s.played>0){
+    el.hidden=false;
+    el.innerHTML="已挑战 <b>"+s.played+"</b> 局 · 胜场 <b>"+s.wins+"</b> · 胜率 <b>"+Math.round(s.wins/s.played*100)+"%</b>"+(s.best==null?"":" · 最快通关 <b>"+fmtTime(s.best)+"</b>");
+  }else el.hidden=true;
+}
+
+/* ---------- 主题 ---------- */
+function effectiveDark(){
+  var t=document.documentElement.getAttribute("data-theme");
+  if(t)return t==="dark";
+  return true; /* 默认深色舞台 */
+}
+function toggleTheme(){
+  document.documentElement.setAttribute("data-theme",effectiveDark()?"light":"dark");
+}
+$("themeBtn").addEventListener("click",toggleTheme);
+$("themeBtnStart").addEventListener("click",toggleTheme);
+
+/* ---------- 开始界面 ---------- */
+var chosenMode="classic";
+(function heroBalls(){
+  var mystery=1+Math.floor(Math.random()*12),html="";
+  for(var i=1;i<=12;i++){
+    html+='<span class="hero-ball'+(i===mystery?" mystery":"")+'" style="animation-delay:'+(0.3+i*0.055)+'s">'+(i===mystery?"?":i)+"</span>";
+  }
+  $("heroBalls").innerHTML=html;
+})();
+function setChosenMode(m){
+  chosenMode=m;
+  $("modeClassic").setAttribute("aria-checked",m==="classic"?"true":"false");
+  $("modePractice").setAttribute("aria-checked",m==="practice"?"true":"false");
+}
+$("modeClassic").addEventListener("click",function(){setChosenMode("classic")});
+$("modePractice").addEventListener("click",function(){setChosenMode("practice")});
+
+/* ---------- 游戏状态 ---------- */
+var G=null;
+var MARK_NAMES=["未标记","疑重","疑轻","已排除"];
+function newGame(mode){
+  G={
+    mode:mode,
+    culprit:1+Math.floor(Math.random()*12),
+    heavy:Math.random()<0.5,
+    loc:{}, mark:{},           // loc: pool|left|right ; mark: 0..3
+    weighs:0, maxWeighs:mode==="classic"?3:Infinity,
+    startedAt:Date.now(), deadline:Date.now()+600000,
+    timer:null, over:false, selected:null, tool:"move",
+    lastResult:null, submitForced:false
+  };
+  for(var i=1;i<=12;i++){G.loc[i]="pool";G.mark[i]=0;}
+  $("startScreen").style.display="none";
+  $("gameScreen").classList.add("on");
+  $("modePill").textContent=mode==="classic"?"经典模式":"练习模式";
+  $("timerLbl").textContent=mode==="classic"?"剩余":"已用";
+  $("historyList").innerHTML="";
+  $("historyEmpty").style.display="";
+  setTool("move");
+  setBanner("把小球放上天平，想好再称——每一次都很贵","");
+  setTilt(0);
+  renderBalls(); renderStatus(); renderStats();
+  clearInterval(G.timer);
+  G.timer=setInterval(tick,250); tick();
+  window.scrollTo(0,0);
+}
+function elapsed(){return (Date.now()-G.startedAt)/1000}
+function tick(){
+  if(!G||G.over)return;
+  var pill=$("timerPill");
+  if(G.mode==="classic"){
+    var left=Math.max(0,(G.deadline-Date.now())/1000);
+    $("timerText").textContent=fmtTime(left);
+    pill.classList.toggle("danger",left<=60);
+    if(left<=0){clearInterval(G.timer);openSubmit(true);}
+  }else{
+    $("timerText").textContent=fmtTime(elapsed());
+    pill.classList.remove("danger");
+  }
+}
+function renderStatus(){
+  var dots=$("weighDots");dots.innerHTML="";
+  if(G.mode==="classic"){
+    for(var i=0;i<3;i++){
+      var d=document.createElement("span");
+      d.className="dot"+(i<G.weighs?" spent":"");
+      dots.appendChild(d);
+    }
+    var left=3-G.weighs;
+    $("weighText").textContent=left>0?"还剩 "+left+" 次":"次数用完";
+    $("weighBtn").disabled=left<=0||G.over;
+    $("weighBtn").textContent=left>0?"开始称重":"称重次数已用完";
+  }else{
+    $("weighText").textContent="已称 "+G.weighs+" 次";
+    $("weighBtn").disabled=G.over;
+    $("weighBtn").textContent="开始称重";
+  }
+}
+
+/* ---------- 小球渲染 ---------- */
+function ballEl(n){
+  var b=document.createElement("button");
+  b.type="button";b.className="ball";b.dataset.ball=n;
+  b.textContent=n;
+  var m=G.mark[n];
+  if(m===3)b.classList.add("excluded");
+  if(G.selected===n)b.classList.add("selected");
+  if(G.over&&n===G.culprit)b.classList.add("culprit");
+  if(m>0){
+    var badge=document.createElement("span");
+    badge.className="mark "+(m===1?"heavy":m===2?"light":"excl");
+    badge.textContent=m===1?"重":m===2?"轻":"✓";
+    b.appendChild(badge);
+  }
+  var where=G.loc[n]==="pool"?"待选区":G.loc[n]==="left"?"左盘":"右盘";
+  b.setAttribute("aria-label",n+" 号球，在"+where+"，"+MARK_NAMES[m]+(G.tool==="mark"?"，点按切换标记":"，点按选中"));
+  attachBall(b,n);
+  return b;
+}
+function renderBalls(){
+  var zones={pool:$("ballsPool"),left:$("ballsLeft"),right:$("ballsRight")};
+  for(var k in zones)zones[k].innerHTML="";
+  var poolCount=0;
+  for(var i=1;i<=12;i++){
+    zones[G.loc[i]].appendChild(ballEl(i));
+    if(G.loc[i]==="pool")poolCount++;
+  }
+  $("poolCnt").textContent=poolCount+" / 12";
+  $("poolEmpty").hidden=poolCount>0;
+  var bar=$("selectedBar");
+  if(G.selected!=null&&!G.over){
+    bar.classList.add("on");
+    $("selectedText").textContent="已选中 "+G.selected+" 号球";
+  }else bar.classList.remove("on");
+  document.querySelectorAll(".zone").forEach(function(z){
+    z.classList.toggle("can-drop",G.selected!=null&&G.tool==="move");
+  });
+}
+function moveBall(n,zone){
+  if(G.over)return;
+  if(G.loc[n]!==zone){
+    G.loc[n]=zone;
+    if(G.lastResult){setTilt(0);$("resultBanner").classList.add("stale");}
+  }
+  G.selected=null;
+  renderBalls();
+}
+function cycleMark(n){
+  G.mark[n]=(G.mark[n]+1)%4;
+  renderBalls();
+  announce(n+" 号球标记为："+MARK_NAMES[G.mark[n]]);
+}
+
+/* ---------- 交互：拖拽 + 点选 + 键盘 ---------- */
+function attachBall(el,n){
+  el.addEventListener("contextmenu",function(e){
+    e.preventDefault();
+    if(!G.over)cycleMark(n);
+  });
+  el.addEventListener("click",function(){
+    if(el.dataset.dragged){delete el.dataset.dragged;return;}
+    if(G.over)return;
+    if(G.tool==="mark"){cycleMark(n);return;}
+    G.selected=(G.selected===n?null:n);
+    renderBalls();
+  });
+  el.addEventListener("pointerdown",function(e){
+    if(G.over||G.tool!=="move")return;
+    if(e.button!==undefined&&e.button!==0)return;
+    var startX=e.clientX,startY=e.clientY,dragging=false,ghost=null;
+    el.setPointerCapture&&e.pointerId!==undefined&&el.setPointerCapture(e.pointerId);
+    function onMove(ev){
+      var dx=ev.clientX-startX,dy=ev.clientY-startY;
+      if(!dragging&&Math.hypot(dx,dy)>7){
+        dragging=true;
+        ghost=el.cloneNode(true);
+        ghost.classList.add("drag-ghost");
+        ghost.style.width=el.offsetWidth+"px";
+        ghost.style.height=el.offsetHeight+"px";
+        document.body.appendChild(ghost);
+        el.classList.add("drag-src");
+      }
+      if(dragging){
+        ghost.style.left=ev.clientX+"px";
+        ghost.style.top=ev.clientY+"px";
+        highlightZone(zoneAt(ev.clientX,ev.clientY));
+      }
+    }
+    function onUp(ev){
+      el.removeEventListener("pointermove",onMove);
+      el.removeEventListener("pointerup",onUp);
+      el.removeEventListener("pointercancel",onUp);
+      highlightZone(null);
+      if(dragging){
+        el.dataset.dragged="1";
+        setTimeout(function(){delete el.dataset.dragged},50);
+        if(ghost)ghost.remove();
+        el.classList.remove("drag-src");
+        var z=zoneAt(ev.clientX,ev.clientY);
+        if(z)moveBall(n,z);
+      }
+    }
+    el.addEventListener("pointermove",onMove);
+    el.addEventListener("pointerup",onUp);
+    el.addEventListener("pointercancel",onUp);
+  });
+}
+function zoneAt(x,y){
+  var found=null;
+  document.querySelectorAll(".zone").forEach(function(z){
+    var r=z.getBoundingClientRect();
+    if(x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom)found=z.dataset.zone;
+  });
+  return found;
+}
+function highlightZone(zone){
+  document.querySelectorAll(".zone").forEach(function(z){
+    z.classList.toggle("drop-hot",z.dataset.zone===zone);
+  });
+}
+document.querySelectorAll(".zone").forEach(function(z){
+  z.addEventListener("click",function(e){
+    if(e.target.closest(".ball"))return;
+    if(G&&!G.over&&G.tool==="move"&&G.selected!=null)moveBall(G.selected,z.dataset.zone);
+  });
+  z.addEventListener("keydown",function(e){
+    if((e.key==="Enter"||e.key===" ")&&e.target===z){
+      e.preventDefault();
+      if(G&&!G.over&&G.selected!=null)moveBall(G.selected,z.dataset.zone);
+    }
+  });
+});
+document.querySelectorAll("[data-move-to]").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    if(G.selected!=null)moveBall(G.selected,btn.dataset.moveTo);
+  });
+});
+function setTool(t){
+  G.tool=t;G.selected=null;
+  $("segMove").setAttribute("aria-pressed",t==="move"?"true":"false");
+  $("segMark").setAttribute("aria-pressed",t==="mark"?"true":"false");
+  $("toolbarHint").textContent=t==="move"
+    ?"拖拽小球，或点选小球再点托盘 · 右键小球可标记"
+    :"点小球循环标记：无 → 疑重 → 疑轻 → 已排除";
+  renderBalls();
+}
+$("segMove").addEventListener("click",function(){setTool("move")});
+$("segMark").addEventListener("click",function(){setTool("mark")});
+
+/* ---------- 天平与称重 ---------- */
+function setTilt(deg){
+  $("scaleStage").style.setProperty("--tilt",deg+"deg");
+}
+function setBanner(text,kind){
+  var b=$("resultBanner");
+  b.textContent=text;
+  b.className="result-banner";
+  void b.offsetWidth; /* 重启动画 */
+  if(kind)b.classList.add(kind);
+}
+function ballsIn(zone){
+  var out=[];
+  for(var i=1;i<=12;i++)if(G.loc[i]===zone)out.push(i);
+  return out;
+}
+function weightOf(list){
+  return list.reduce(function(sum,n){
+    return sum+(n===G.culprit?(G.heavy?11:9):10);
+  },0);
+}
+$("clearBtn").addEventListener("click",function(){
+  if(G.over)return;
+  for(var i=1;i<=12;i++)G.loc[i]="pool";
+  G.selected=null;setTilt(0);
+  if(G.lastResult)$("resultBanner").classList.add("stale");
+  renderBalls();
+});
+$("weighBtn").addEventListener("click",function(){
+  if(G.over)return;
+  var L=ballsIn("left"),R=ballsIn("right");
+  if(L.length===0&&R.length===0){
+    toast("天平上还没有球，先放球再称——这次不扣次数");
+    return;
+  }
+  if(G.mode==="classic"&&G.weighs>=3){
+    toast("3 次称重已经用完，提交你的答案吧");
+    return;
+  }
+  if(L.length!==R.length){
+    openConfirm("两边球数不同",
+      "左盘 "+L.length+" 个、右盘 "+R.length+" 个，球数不同时结果几乎必然偏向多的一边，基本得不到新信息。确定要浪费一次称重吗？",
+      function(){doWeigh(L,R)});
+    return;
+  }
+  doWeigh(L,R);
+});
+function doWeigh(L,R){
+  G.weighs++;
+  var lw=weightOf(L),rw=weightOf(R);
+  var kind,text,symbol;
+  if(lw>rw){kind="left";text="左侧偏重";symbol=">";setTilt(-7);}
+  else if(rw>lw){kind="right";text="右侧偏重";symbol="<";setTilt(7);}
+  else{kind="balance";text="天平平衡";symbol="=";setTilt(0);}
+  G.lastResult=kind;
+  setBanner("第 "+G.weighs+" 次称重："+text,kind);
+  announce("称重结果："+text+"。左盘 "+L.join("、")+" 号，右盘 "+R.join("、")+" 号。");
+  $("historyEmpty").style.display="none";
+  var li=document.createElement("li");
+  li.innerHTML='<span class="hn">第'+G.weighs+'次</span><span class="expr">['+L.join(",")+"] "+symbol+" ["+R.join(",")+']</span><span class="badge '+kind+'">'+(kind==="left"?"左重":kind==="right"?"右重":"平衡")+"</span>";
+  $("historyList").appendChild(li);
+  renderStatus();
+  if(G.mode==="classic"&&G.weighs>=3){
+    setTimeout(function(){toast("3 次称重用完——整理一下推理，提交答案吧")},650);
+  }
+}
+
+/* ---------- 弹窗 ---------- */
+var lastFocus=null;
+function openOverlay(id){
+  lastFocus=document.activeElement;
+  $(id).classList.add("on");
+  var f=$(id).querySelector("button:not(:disabled)");
+  if(f)setTimeout(function(){f.focus()},40);
+}
+function closeOverlay(id){
+  $(id).classList.remove("on");
+  if(lastFocus&&lastFocus.focus)lastFocus.focus();
+}
+var confirmCb=null;
+function openConfirm(title,sub,cb){
+  $("confirmTitle").textContent=title;
+  $("confirmSub").textContent=sub;
+  confirmCb=cb;
+  openOverlay("confirmOverlay");
+}
+$("confirmCancel").addEventListener("click",function(){closeOverlay("confirmOverlay")});
+$("confirmOk").addEventListener("click",function(){
+  closeOverlay("confirmOverlay");
+  if(confirmCb)confirmCb();
+});
+document.addEventListener("keydown",function(e){
+  if(e.key!=="Escape")return;
+  if($("confirmOverlay").classList.contains("on"))closeOverlay("confirmOverlay");
+  else if($("submitOverlay").classList.contains("on")&&!G.submitForced)closeOverlay("submitOverlay");
+});
+
+/* ---------- 提交答案 ---------- */
+var pick=null,pickDir=null;
+function renderPickGrid(){
+  var grid=$("pickGrid");grid.innerHTML="";
+  for(var i=1;i<=12;i++){
+    (function(n){
+      var b=document.createElement("button");
+      b.type="button";b.className="ball"+(pick===n?" picked":"");
+      b.textContent=n;
+      b.setAttribute("aria-label","选 "+n+" 号球");
+      b.setAttribute("aria-pressed",pick===n?"true":"false");
+      b.addEventListener("click",function(){pick=n;renderPickGrid();syncSubmit();});
+      grid.appendChild(b);
+    })(i);
+  }
+}
+function syncSubmit(){
+  $("dirHeavy").setAttribute("aria-pressed",pickDir==="heavy"?"true":"false");
+  $("dirLight").setAttribute("aria-pressed",pickDir==="light"?"true":"false");
+  $("submitConfirm").disabled=!(pick&&pickDir);
+}
+function openSubmit(forced){
+  if(G.over)return;
+  G.submitForced=!!forced;
+  pick=null;pickDir=null;
+  $("submitTitle").textContent=forced?"时间到":"提交答案";
+  $("submitSub").innerHTML=forced
+    ?"10 分钟到了，必须交卷了。哪个是次品球？它偏重还是偏轻？"
+    :"哪个是次品球？它偏重还是偏轻？<br>提交后本局结束，想清楚再确认。";
+  $("submitCancel").style.display=forced?"none":"";
+  renderPickGrid();syncSubmit();
+  openOverlay("submitOverlay");
+}
+$("submitBtn").addEventListener("click",function(){openSubmit(false)});
+$("submitCancel").addEventListener("click",function(){closeOverlay("submitOverlay")});
+$("submitOverlay").addEventListener("click",function(e){
+  if(e.target===this&&!G.submitForced)closeOverlay("submitOverlay");
+});
+$("dirHeavy").addEventListener("click",function(){pickDir="heavy";syncSubmit()});
+$("dirLight").addEventListener("click",function(){pickDir="light";syncSubmit()});
+$("submitConfirm").addEventListener("click",function(){
+  if(!pick||!pickDir)return;
+  closeOverlay("submitOverlay");
+  finish(pick,pickDir);
+});
+
+/* ---------- 结算 ---------- */
+var lastResultText="";
+function finish(guess,dir){
+  G.over=true;
+  clearInterval(G.timer);
+  var win=(guess===G.culprit)&&((dir==="heavy")===G.heavy);
+  var used=Math.min(elapsed(),G.mode==="classic"?600:elapsed());
+  var rating,ratingText;
+  if(win&&G.mode==="classic"&&(G.weighs<=2||used<=150)){rating="S";ratingText="S 级 · 学霸本霸";}
+  else if(win&&G.weighs<=3){rating="A";ratingText="A 级 · 推理严密";}
+  else if(win){rating="B";ratingText="B 级 · 终究破案";}
+  else{rating="—";ratingText="未过关";}
+  var answer=G.culprit+" 号 · "+(G.heavy?"偏重":"偏轻");
+   $("resultEmoji").textContent=win?"✓":"?";
+  $("resultTitle").textContent=win?"破案了":"差一点";
+  $("resultSub").innerHTML=win
+    ?"你指认的 <b>"+guess+" 号球"+(dir==="heavy"?"偏重":"偏轻")+"</b>，完全正确。"+ratingText+"。"
+    :"你指认的是 <b>"+guess+" 号球"+(dir==="heavy"?"偏重":"偏轻")+"</b>，但次品其实是 <b>"+answer+"</b>，已在场上标红。复盘一下称重记录，再来一局。";
+  var rEl=$("resultRating");
+  rEl.textContent=rating;
+  rEl.classList.toggle("lose",!win);
+  $("factAnswer").textContent=answer;
+  $("factTime").textContent=fmtTime(used);
+  $("factWeigh").textContent=G.weighs+" 次";
+  lastResultText="【12球疑云】"+(G.mode==="classic"?"经典模式":"练习模式")+"："+(win?"破案成功，评级 "+rating:"挑战失败")
+    +"｜次品 "+answer+"｜称重 "+G.weighs+" 次｜用时 "+fmtTime(used);
+  var s=loadStats();
+  s.played++;if(win)s.wins++;
+  if(win&&G.mode==="classic"&&(s.best==null||used<s.best))s.best=Math.round(used);
+  saveStats(s);renderStats();
+  renderBalls();renderStatus();
+  announce(win?"恭喜，答对了。":"答错了，次品是"+answer+"。");
+  setTimeout(function(){
+    openOverlay("resultOverlay");
+    if(win&&!reduced)confetti();
+  },450);
+}
+$("againBtn").addEventListener("click",function(){
+  closeOverlay("resultOverlay");
+  newGame(G.mode);
+});
+$("backBtn").addEventListener("click",function(){
+  closeOverlay("resultOverlay");
+  $("gameScreen").classList.remove("on");
+  $("startScreen").style.display="";
+  renderStats();
+});
+$("restartBtn").addEventListener("click",function(){
+  if(!G)return;
+  if(G.over){newGame(G.mode);return;}
+  openConfirm("重新开一局？","当前进度会清零，次品球重新随机。确定吗？",function(){newGame(G.mode)});
+});
+$("copyBtn").addEventListener("click",function(){
+  function done(){toast("战绩已复制，去炫耀一下吧")}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(lastResultText).then(done,function(){fallback()});
+  }else fallback();
+  function fallback(){
+    var ta=document.createElement("textarea");
+    ta.value=lastResultText;ta.style.position="fixed";ta.style.opacity="0";
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand("copy");done();}catch(e){toast(lastResultText)}
+    ta.remove();
+  }
+});
+$("startBtn").addEventListener("click",function(){newGame(chosenMode)});
+
+/* ---------- toast / 播报 / 纸屑 ---------- */
+var toastTimer=null;
+function toast(msg){
+  var t=$("toast");t.textContent=msg;t.classList.add("on");
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){t.classList.remove("on")},2600);
+}
+function announce(msg){$("live").textContent=msg}
+function confetti(){
+  var c=$("confetti"),ctx=c.getContext("2d");
+  c.width=innerWidth;c.height=innerHeight;c.style.display="block";
+  var colors=["#35C48D","#E3C27A","#F5B544","#F2F5F0","#8AB8F5"];
+  var parts=[];
+  for(var i=0;i<130;i++){
+    parts.push({x:Math.random()*c.width,y:-20-Math.random()*c.height*.35,
+      w:6+Math.random()*6,h:8+Math.random()*8,
+      vy:2.2+Math.random()*3,vx:-1.4+Math.random()*2.8,
+      rot:Math.random()*Math.PI,vr:-.12+Math.random()*.24,
+      color:colors[i%colors.length]});
+  }
+  var t0=performance.now();
+  (function frame(now){
+    ctx.clearRect(0,0,c.width,c.height);
+    parts.forEach(function(p){
+      p.y+=p.vy;p.x+=p.vx;p.rot+=p.vr;
+      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);
+      ctx.fillStyle=p.color;ctx.globalAlpha=.92;
+      ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore();
+    });
+    if(now-t0<2600)requestAnimationFrame(frame);
+    else{c.style.display="none";ctx.clearRect(0,0,c.width,c.height);}
+  })(t0);
+}
+
+renderStats();
+})();
+</script>
 </body>
-
 </html>
